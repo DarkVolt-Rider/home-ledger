@@ -2,11 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ledger-version" content="202612162036">
-<meta name="ledger-note" content="Tick roommates as paid and see what is still to come.">
+<meta name="ledger-version" content="202612171136">
+<meta name="ledger-note" content="New 3D look, and bills stay saved with each month.">
 <title>Home Ledger</title>
 <script src="pdf-lib.min.js"></script>
-<script src="household.js"></script>
 <style>
 :root{--ink:#18251e;--muted:#4f5c54;--paper:#eaf1ea;--line:#1c33281a;--green:#215a43;--deep:#184633;--mint:#dcebe1;--gold:#d49a3e;--red:#a2463c;--bar:64px;--foot:96px;
 --glass:linear-gradient(155deg,#fffffff2,#ffffffd9);--edge:#ffffffd9;--shadow:0 12px 32px #1c3c2c1c,inset 0 1px 0 #fff;
@@ -47,7 +46,6 @@ main{padding-bottom:calc(var(--foot) + 20px);overflow-x:clip}
 .lead{color:#d9eae0;margin-top:3px}
 .hero{position:relative;overflow:hidden;color:#fff;padding:20px 0 100px}
 .hero>div{max-width:720px;margin:auto;padding:0 18px;position:relative}
-.hero .roof{position:absolute;right:-46px;top:-18px;width:250px;height:250px;fill:none;stroke:#fff;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;opacity:.13}
 .hero p{color:#d9eae0}
 .hero .total{display:block;font-size:48px;line-height:1.1;letter-spacing:-1.7px;margin:2px 0 4px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:-84px;padding:15px 4px;position:relative;color:#fff;border-radius:22px;background:linear-gradient(150deg,#ffffff3d,#ffffff1c);border:1px solid #ffffff59;box-shadow:0 14px 34px #10291e38,inset 0 1px 0 #ffffff59;-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
@@ -222,6 +220,54 @@ main{touch-action:pan-y pinch-zoom}
 .bit{position:fixed;z-index:25;left:0;top:0;width:9px;height:14px;border-radius:3px;pointer-events:none}
 @keyframes tick-pop{from{transform:scale(.55)}}
 
+.bill{position:relative}.bill:has(#removeBill:not([hidden])) .drop{padding-right:62px}
+#removeBill{position:absolute;right:8px;top:50%;width:46px;height:46px;margin-top:-23px;display:grid;place-items:center;border-radius:50%;color:var(--muted);transition:transform .4s var(--pop)}#removeBill:active{transform:scale(.85)}#removeBill .icon{width:20px;height:20px}
+/* The icon's look: solid pieces with a thick edge underneath that press down when tapped */
+:root{--press:transform .11s ease-out,box-shadow .11s ease-out,filter .2s,opacity .2s}
+h1{font-size:30px;font-weight:800}h2{font-weight:750}
+.card{border-radius:24px;box-shadow:inset 0 1px 0 #fff,0 4px 0 #b9cfc099,0 16px 32px #1c3c2c1f}
+.page{gap:20px}
+.stats{box-shadow:inset 0 1px 0 #ffffff59,0 4px 0 #0f35264d,0 16px 34px #10291e38}
+.hero .total{font-weight:850}
+.btn{--side:#a5c9b3;transition:var(--press);box-shadow:inset 0 1px 0 #ffffffe6,0 4px 0 var(--side),0 10px 16px #1c3c2c1f}
+.btn.main{--side:#103c2b;background:linear-gradient(165deg,#3a9a73,#1f5f47);box-shadow:inset 0 1px 0 #ffffff66,0 5px 0 var(--side),0 14px 22px #215a4340}
+.btn.danger{--side:#dba9a1}
+.btn:active,.btn.main:active{transform:translateY(4px);filter:none;box-shadow:inset 0 1px 0 #ffffff66,0 0 0 var(--side),0 3px 6px #1c3c2c1f}
+.btn:disabled{transform:none}
+.actions{gap:14px 10px;padding-bottom:4px}.sheet-foot,.ask form{padding-bottom:6px}
+.avatar{border-radius:14px;box-shadow:inset 0 1px 0 #ffffffe6,0 3px 0 color-mix(in srgb,currentColor 34%,#fff),0 7px 12px #1c3c2c1f}
+.next{background:linear-gradient(140deg,#fff8e6,#fbdc99);border-color:#fff3d4;box-shadow:inset 0 1px 0 #fff,0 5px 0 #dba64b,0 16px 28px #b47e2433;transition:var(--press)}
+.next:active{transform:translateY(5px);box-shadow:inset 0 1px 0 #fff,0 0 0 #dba64b,0 4px 8px #b47e2433}
+.next-icon{box-shadow:inset 0 1px 0 #ffffffcc,0 3px 0 #b36d14,0 7px 12px #b47e2440}
+.drop{border-radius:18px;transition:var(--press),background .3s,border-color .3s}
+.month{box-shadow:inset 0 1px 0 #ffffff47,0 3px 0 #123f2e8c}
+.tab-glass{box-shadow:inset 0 1px 0 #fff,0 4px 0 #b4c9bb,0 18px 34px #1633263d}
+.tab-pill{background:linear-gradient(165deg,#3a9a73,#1f5f47);box-shadow:inset 0 1px 0 #ffffff66,0 3px 0 #103c2b,0 8px 14px #215a4340}
+.tabs #quickAdd{background:linear-gradient(155deg,#ffebbb,#f8bf55 52%,#e89a2b);box-shadow:inset 0 2px 0 #ffffffb3,0 5px 0 #b36d14,0 14px 22px #b47e2466;transform:translateY(-16px);transition:var(--press)}
+.tabs #quickAdd:active{transform:translateY(-11px);box-shadow:inset 0 2px 0 #ffffffb3,0 0 0 #b36d14,0 4px 8px #b47e2466}
+.tick span{border-width:2px;box-shadow:0 3px 0 #b9cfc0;transition:var(--press),background .25s,border-color .25s}
+.tick:active span{transform:translateY(3px);box-shadow:0 0 0 #b9cfc0}
+.tick[aria-pressed=true] span{box-shadow:0 3px 0 #103c2b,0 6px 10px #215a4340}
+.kinds i{box-shadow:inset 0 1px 0 #fff,0 3px 0 #c3d2c8,0 6px 12px #1c332826}
+.chips span{box-shadow:0 3px 0 #cfdcd2;transition:var(--press),background .25s,color .25s,border-color .25s}
+.chips label:active span{transform:translateY(3px);box-shadow:0 0 0 #cfdcd2}
+.chips input:checked+span{background:linear-gradient(165deg,#3a9a73,#1f5f47);border-color:transparent;background-clip:border-box;background-origin:border-box;box-shadow:inset 0 1px 0 #ffffff66,0 3px 0 #103c2b}
+.field input{box-shadow:inset 0 2px 5px #1c33281a}.field input:focus{box-shadow:inset 0 1px 2px #1c33280f,0 0 0 4px #215a431f}
+.toast,.update-bar{box-shadow:inset 0 1px 0 #ffffff2e,0 4px 0 #0a140f,0 18px 34px #10291e59}
+/* The house from the icon */
+.brand svg.mark{width:34px;height:34px;margin:-4px -3px -4px -6px}
+.ring{width:124px;height:124px;margin-bottom:6px}
+.ring svg.house{position:absolute;inset:0;margin:auto;width:92px;height:92px;overflow:visible}
+.house g{transform-box:view-box}
+.house .walls{transform-origin:54px 82px}.house .coin{transform-origin:70.500px 71px}
+.house.play .walls{animation:h-walls .6s var(--pop) .1s backwards}.house.play .roof{animation:h-roof .8s cubic-bezier(.3,1.5,.5,1) .28s backwards}.house.play .coin{animation:h-coin .6s var(--pop) .72s backwards}
+.house.hop{animation:h-hop .6s var(--ease)}.house.hop .coin{animation:h-flip .7s ease-in-out}
+@keyframes h-walls{from{transform:scale(.2)}}@keyframes h-roof{from{transform:translateY(-46px);opacity:0}}@keyframes h-coin{from{transform:scale(0) rotate(-140deg)}}
+@keyframes h-hop{35%{transform:translateY(-9px) scale(1.04)}70%{transform:translateY(0) scale(1.05,.95)}}@keyframes h-flip{25%{transform:scaleX(0)}50%{transform:scaleX(-1)}75%{transform:scaleX(0)}}
+.ring .count{inset:auto 0 -9px;margin:auto;width:max-content;min-width:44px;height:27px;padding:0 11px;border-radius:99px;font-size:14px;font-weight:800;letter-spacing:0;color:#1f5f47;background:linear-gradient(#fff,#e6f1e9);box-shadow:0 3px 0 #9fbfac,0 7px 12px #10291e4d}
+.ring .count:empty{display:none}.ring .count small{font-size:14px;opacity:.65}
+.ring .count.all{color:#4a2f04;background:linear-gradient(#ffebbb,#f5bb50);box-shadow:0 3px 0 #b36d14,0 7px 12px #10291e4d}
+
 /* Wide screens: tabs move to the side */
 @media(min-width:860px){
 :root{--foot:0px}
@@ -229,14 +275,14 @@ body{padding-left:226px}body::before{left:226px}
 .tabs{top:0;right:auto;width:226px;height:auto;padding:84px 14px 14px;z-index:4}
 .tabs::before{background:linear-gradient(#ffffffb3,#ffffff73);border-right:1px solid #ffffffd9}
 .tab-glass{height:auto;grid-template-columns:1fr;gap:4px;border-radius:24px}
-.tabs #quickAdd{order:-1;place-self:stretch;width:auto;height:auto;min-height:50px;border-radius:18px;transform:none;box-shadow:inset 0 1px 0 #ffffffcc,0 6px 14px #b47e2440}.tabs #quickAdd .icon{width:22px;height:22px}.plus-text{position:static;width:auto;height:auto;clip-path:none}
+.tabs #quickAdd{order:-1;place-self:stretch;width:auto;height:auto;min-height:50px;margin-bottom:8px;border-radius:18px;transform:none}.tabs #quickAdd:active{transform:translateY(5px)}.tabs #quickAdd .icon{width:22px;height:22px}.plus-text{position:static;width:auto;height:auto;clip-path:none}
 .tabs button{flex-direction:row;justify-content:flex-start;gap:12px;font-size:15px;min-height:48px;padding:0 16px;border-radius:18px}.tab-pill{border-radius:18px}
 main{padding-bottom:40px}
 .toast,.update-bar{bottom:24px}
 .sheet{margin:auto;border-radius:30px}.sheet[open]{animation-name:pop-in}.sheet.closing{animation-name:pop-out}
 .preview{max-width:440px;width:100%;margin:auto}
 }
-@media(max-width:350px){.ring{width:88px;height:88px}.tabs button{font-size:11px}.tab-glass{grid-template-columns:1fr 1fr 58px 1fr 1fr}.brand span{display:none}.stats .money{font-size:16px}.stats div{padding:0 8px}.hero .total{font-size:42px}}
+@media(max-width:350px){.ring{width:96px;height:96px}.ring svg.house{width:70px;height:70px}.tabs button{font-size:11px}.tab-glass{grid-template-columns:1fr 1fr 58px 1fr 1fr}.brand span{display:none}.stats .money{font-size:16px}.stats div{padding:0 8px}.hero .total{font-size:42px}}
 @media(prefers-reduced-transparency:reduce){.card,.tab-glass,dialog{background:#fff}.stats{background:#2b6f53}.top{background:#215a43}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after,::backdrop,::details-content{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 </style></head>
@@ -260,14 +306,18 @@ main{padding-bottom:40px}
 <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3.500c.5 3.500 5.500 5.500 5.500 10.500a5.500 5.500 0 0 1-11 0c0-2 1-3.400 2.200-4.500.3 1.500 1 2.300 1.800 2.500-.5-3 0-6 1.500-8.500z"/></symbol>
 </defs></svg>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="hWall" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dfeadf"/></linearGradient><linearGradient id="hDoor" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#43a37b"/><stop offset="1" stop-color="#1a5440"/></linearGradient>
+<linearGradient id="hRoof" gradientUnits="userSpaceOnUse" x1="36" y1="28" x2="70" y2="56"><stop offset="0" stop-color="#ffe9b5"/><stop offset=".5" stop-color="#f8bf55"/><stop offset="1" stop-color="#e89a2b"/></linearGradient><linearGradient id="hCoin" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#fff0c4"/><stop offset=".5" stop-color="#fbc860"/><stop offset="1" stop-color="#e2932a"/></linearGradient>
+</defs></svg>
 <header class="top">
-  <div class="brand"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>Home Ledger</span></div>
+  <div class="brand"><svg class="mark" viewBox="24 22 60 64" aria-hidden="true"><g class="walls"><ellipse cx="54" cy="83.500" rx="23" ry="3" fill="#0b2419" opacity=".35"/><rect x="65.500" y="34" width="6.500" height="14" rx="2" fill="#cfdfd1"/><path d="M36 53 54 38l18 15v24a5 5 0 0 1-5 5H41a5 5 0 0 1-5-5z" fill="#a9c2b0"/><path d="M36 50 54 35l18 15v24a5 5 0 0 1-5 5H41a5 5 0 0 1-5-5z" fill="url(#hWall)"/><path d="M46.500 79V65a6.500 6.500 0 0 1 13 0v14z" fill="url(#hDoor)"/><circle cx="50" cy="71.500" r="1.200" fill="#ffd98a"/></g><g class="roof" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M30.500 54 54 33.500 77.500 54" stroke="#b36d14" stroke-width="9.500"/><path d="M30.500 51 54 30.500 77.500 51" stroke="url(#hRoof)" stroke-width="9.500"/><path d="M31 49.200 53 30" stroke="#fff" stroke-opacity=".75" stroke-width="1.700"/></g><g class="coin"><circle cx="70.500" cy="73" r="10.800" fill="#a8640f"/><circle cx="70.500" cy="71" r="10.800" fill="url(#hCoin)"/><circle cx="70.500" cy="71" r="8.200" fill="none" stroke="#fff3cf" opacity=".85"/><path d="M73.900 67.700c-.7-1.200-1.900-1.800-3.400-1.800-1.900 0-3.300.9-3.300 2.400 0 3.400 7 1.600 7 5.200 0 1.600-1.500 2.600-3.600 2.600-1.700 0-3-.7-3.800-2M70.500 63.900v14.200" fill="none" stroke="#6b4207" stroke-width="1.900" stroke-linecap="round"/></g></svg><span>Home Ledger</span></div>
   <div class="month"><button id="prevMonth" aria-label="Previous month"><svg class="icon"><use href="#i-left"/></svg></button><div class="month-label"><span id="monthHeading"></span><input type="month" id="monthInput" aria-label="Choose month"></div><button id="nextMonth" aria-label="Next month"><svg class="icon"><use href="#i-right"/></svg></button></div>
 </header>
 
 <main>
 <section class="view" id="view-home" aria-label="Home">
-  <div class="hero"><div class="hero-in"><div class="hero-text"><p id="collectLabel"></p><strong class="total money" id="collect"></strong><p id="collectNote"></p></div><div class="ring" aria-hidden="true"><svg class="arc" viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="50"/><g id="ringParts"></g></svg><svg class="icon" id="ringIcon"><use href="#i-home"/></svg><span class="count" id="ringCount"></span></div></div></div>
+  <div class="hero"><div class="hero-in"><div class="hero-text"><p id="collectLabel"></p><strong class="total money" id="collect"></strong><p id="collectNote"></p></div><div class="ring" aria-hidden="true"><svg class="arc" viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="50"/><g id="ringParts"></g></svg><svg class="house play" id="house" viewBox="20 20 68 68"><g class="walls"><ellipse cx="54" cy="83.500" rx="23" ry="3" fill="#0b2419" opacity=".35"/><rect x="65.500" y="34" width="6.500" height="14" rx="2" fill="#cfdfd1"/><path d="M36 53 54 38l18 15v24a5 5 0 0 1-5 5H41a5 5 0 0 1-5-5z" fill="#a9c2b0"/><path d="M36 50 54 35l18 15v24a5 5 0 0 1-5 5H41a5 5 0 0 1-5-5z" fill="url(#hWall)"/><path d="M46.500 79V65a6.500 6.500 0 0 1 13 0v14z" fill="url(#hDoor)"/><circle cx="50" cy="71.500" r="1.200" fill="#ffd98a"/></g><g class="roof" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M30.500 54 54 33.500 77.500 54" stroke="#b36d14" stroke-width="9.500"/><path d="M30.500 51 54 30.500 77.500 51" stroke="url(#hRoof)" stroke-width="9.500"/><path d="M31 49.200 53 30" stroke="#fff" stroke-opacity=".75" stroke-width="1.700"/></g><g class="coin"><circle cx="70.500" cy="73" r="10.800" fill="#a8640f"/><circle cx="70.500" cy="71" r="10.800" fill="url(#hCoin)"/><circle cx="70.500" cy="71" r="8.200" fill="none" stroke="#fff3cf" opacity=".85"/><path d="M73.900 67.700c-.7-1.200-1.900-1.800-3.400-1.800-1.900 0-3.300.9-3.300 2.400 0 3.400 7 1.600 7 5.200 0 1.600-1.500 2.600-3.600 2.600-1.700 0-3-.7-3.800-2M70.500 63.900v14.200" fill="none" stroke="#6b4207" stroke-width="1.900" stroke-linecap="round"/></g></svg><span class="count" id="ringCount"></span></div></div></div>
   <div class="page" style="padding-top:0">
     <div class="stats"><div><small>Shared costs</small><span class="money" id="statTotal"></span></div><div><small>Each share</small><span class="money" id="statShare"></span></div><div><small>Purchases</small><span class="money" id="statPaid"></span></div></div>
     <button class="card next" id="nextStep"><span class="next-icon"><svg class="icon" aria-hidden="true"><use id="nextIcon"/></svg></span><span class="text"><b id="nextTitle"></b><small id="nextNote"></small></span><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button>
@@ -285,7 +335,7 @@ main{padding-bottom:40px}
 
 <section class="view" id="view-report" aria-label="Report" hidden><div class="page">
   <div class="title"><h1>Report</h1><p class="lead">Send the month to your group, or save it.</p></div>
-  <div class="card send"><label class="drop" id="billDrop"><input class="sr" type="file" id="electricityBill" accept="application/pdf,.pdf"><span class="avatar"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg></span><span><b id="billTitle"></b><small id="billStatus" aria-live="polite"></small></span></label>
+  <div class="card send"><div class="bill"><label class="drop" id="billDrop"><input class="sr" type="file" id="electricityBill" accept="application/pdf,.pdf"><span class="avatar"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg></span><span><b id="billTitle"></b><small id="billStatus" aria-live="polite"></small></span></label><button id="removeBill" aria-label="Remove this bill" hidden><svg class="icon"><use href="#i-close"/></svg></button></div>
   <div class="actions"><button class="btn main" id="shareReport"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg>Send to WhatsApp</button><button class="btn" id="savePdf"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg>Save PDF</button><button class="btn" id="savePng"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg>Save image</button></div>
   <p class="note" id="downloadStatus" aria-live="polite"></p></div>
   <div class="preview" id="preview" role="img" aria-label="Preview of the settlement image"></div>
@@ -316,7 +366,7 @@ main{padding-bottom:40px}
 <dialog class="ask" id="ask" aria-labelledby="askTitle"><h2 id="askTitle"></h2><p id="askText"></p><form method="dialog"><button class="btn" value="no">Cancel</button><button class="btn danger" value="yes" id="askYes"></button></form></dialog>
 
 <div class="toast" id="toast" role="status"><span id="toastText"></span><button id="toastUndo" hidden>Undo</button></div>
-<div class="update-bar" id="updateBar" role="status"><span>A new version is ready</span><button class="btn small" id="updateNow" style="padding:0 14px">Update now</button></div>
+<div class="update-bar" id="updateBar" role="status"><span id="updateText"></span><button class="btn small" id="updateNow" style="padding:0 14px">Update now</button></div>
 <div class="update-screen" id="updateScreen" role="status"><svg viewBox="0 0 64 64" aria-hidden="true"><path class="house" pathLength="1" d="M8 31 32 10l24 21M14 27v27h36V27"/><path class="check" pathLength="1" d="m23 39 7 7 13-14"/></svg><strong id="updateTitle"></strong><p id="updateNote"></p><div class="update-track"><i></i></div></div>
 <script>
 'use strict';
@@ -572,8 +622,7 @@ function renderHome() {
   $('#collectLabel').textContent = all ? 'Everyone has paid' : got ? 'Still to collect' : 'To collect this month';
   $('#collectNote').textContent = !list.length ? 'Add your roommates to split the costs' : all ? `Collected for ${monthName(month)}` : got ? `${fmt(got)} of ${fmt(total)} collected` : payers.length ? `from ${plural(payers.length, 'roommate')}` : c.total ? 'Nobody owes you this month' : 'Nothing recorded yet';
   drawRing(payers.map(p => [p, pays[p].owes, done > 0 && pays[p].left > 0]), total);
-  $('#ringIcon').style.display = done && !all ? 'none' : ''; $('#ringIcon use').setAttribute('href', all ? '#i-check' : '#i-home');
-  $('#ringCount').innerHTML = done && !all ? `<span>${done}<small>/${payers.length}</small></span>` : '';
+  $('#ringCount').innerHTML = all ? 'Paid' : done ? `<span>${done}<small>/${payers.length}</small></span>` : ''; $('#ringCount').classList.toggle('all', all);
   const step = nextStep(c, payers.filter(p => pays[p].left), all);
   $('#nextIcon').setAttribute('href', '#i-' + step[0]); $('#nextTitle').textContent = step[1]; $('#nextNote').textContent = step[2]; $('#nextStep').onclick = step[3];
   rollTo('#statTotal', c.total);
@@ -829,12 +878,16 @@ function openPerson(name) {
     }
   });
 }
+// The house jumps and its coin flips when money comes in.
+function hop() {
+  const el = $('#house'); el.classList.remove('play', 'hop'); el.getBoundingClientRect(); el.classList.add('hop');
+}
 function tickPaid(p) {
   const settledAll = () => { const c = calc(), list = members().filter(q => c.balances[q] > 0); return list.length > 0 && list.every(q => !payment(c, q).left); };
   const was = settledAll();
   togglePaid(p); render();
   const b = [...document.querySelectorAll('[data-paid]')].find(x => x.dataset.paid === p);
-  if (b) { b.focus({preventScroll: true, focusVisible: false}); if (b.ariaPressed === 'true') b.classList.add('just'); }
+  if (b) { b.focus({preventScroll: true, focusVisible: false}); if (b.ariaPressed === 'true') { b.classList.add('just'); hop(); } }
   if (!was && settledAll()) celebrate();
 }
 // A short burst from the ring when the last person has paid.
@@ -860,7 +913,7 @@ $('#addPerson').onclick = () => openPerson();
 /* ---------- Month ---------- */
 function goTo(m) {
   const step = m > month ? 1 : -1;
-  month = m; draft = null; resetBill(); hideToast();
+  month = m; draft = null; loadBill(); hideToast();
   if (month === thisMonth()) commit();
   render();
   enter(step * 44);
@@ -876,25 +929,55 @@ function status(t) { $('#downloadStatus').textContent = t; }
 function showBill(title, note, ok = false) {
   $('#billTitle').textContent = title; $('#billStatus').textContent = note; $('#billDrop').classList.toggle('ok', ok);
 }
-function resetBill() {
-  billFile = null; billMonth = null; $('#electricityBill').value = '';
-  showBill('Add electricity bill', 'PDF, needed before you send or save'); status('');
+// Bills are kept per month in the phone's own database, because PDFs are too big for the ledger's storage.
+let billDb = null, billReady = Promise.resolve();
+const billCache = {};
+function openBills() {
+  return billDb ||= new Promise((ok, no) => {
+    const q = indexedDB.open('home-ledger-files', 1);
+    q.onupgradeneeded = () => q.result.createObjectStore('bills');
+    q.onsuccess = () => ok(q.result);
+    q.onerror = () => { billDb = null; no(q.error); };
+  });
+}
+async function billStore(mode, act) {
+  const t = (await openBills()).transaction('bills', mode), q = act(t.objectStore('bills'));
+  return new Promise((ok, no) => { t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(t.error); });
+}
+async function keepBill(m, bill) {
+  billCache[m] = bill;
+  if (m === month) useBill(bill);
+  try { await billStore('readwrite', s => bill ? s.put(bill, m) : s.delete(m)); navigator.storage?.persist?.().catch(() => {}); }
+  catch { if (bill) toast('This bill could not be saved on the phone, so it will be gone when the app closes.'); }
+}
+function useBill(bill) {
+  billFile = bill?.bytes || null; billMonth = bill ? month : null; status('');
+  $('#removeBill').hidden = !bill;
+  if (bill) showBill('Electricity bill saved', `${bill.name} · tap to replace`, true);
+  else showBill('Add electricity bill', 'PDF, needed before you send or save');
+}
+function loadBill() {
+  const m = month;
+  $('#electricityBill').value = ''; useBill(billCache[m]);
+  billReady = m in billCache ? Promise.resolve() : billStore('readonly', s => s.get(m)).then(bill => { if (!(m in billCache)) { billCache[m] = bill; if (m === month) useBill(bill); } }, () => {});
 }
 $('#electricityBill').onchange = async e => {
   const file = e.target.files?.[0], forMonth = month;
   if (!file) return;
-  billFile = null; billMonth = null; status('');
+  status('');
   try {
     if (!window.PDFLib) throw new Error('PDF tools did not load. Please reopen the app.');
     const bytes = new Uint8Array(await file.arrayBuffer());
     if (new TextDecoder().decode(bytes.subarray(0, 5)) !== '%PDF-') throw new Error('That is not a PDF file.');
-    const pages = (await PDFLib.PDFDocument.load(bytes, {parseSpeed: Infinity})).getPageCount();
-    if (pages < 1) throw new Error('The PDF has no pages.');
-    if (forMonth !== month) return;
-    billFile = bytes; billMonth = month;
-    showBill('Electricity bill added', `${file.name} · first page goes in the PDF`, true);
-  } catch (err) { showBill('Choose another file', err?.message || 'Could not read that PDF.'); }
+    if ((await PDFLib.PDFDocument.load(bytes, {parseSpeed: Infinity})).getPageCount() < 1) throw new Error('The PDF has no pages.');
+    await keepBill(forMonth, {name: file.name, bytes});
+  } catch (err) { status(err?.message || 'Could not read that PDF.'); }
   e.target.value = '';
+};
+$('#removeBill').onclick = async () => {
+  const m = month, bill = billCache[m];
+  await keepBill(m, undefined);
+  toast('Electricity bill removed', () => keepBill(m, bill));
 };
 function hasCurrentBill() {
   if (billFile && billMonth === month) return true;
@@ -1104,6 +1187,7 @@ async function shareBoth() {
 }
 const reportButtons = ['#shareReport', '#savePdf', '#savePng'];
 async function run(working, job, button) {
+  await billReady;
   if (!hasCurrentBill()) return;
   reportButtons.forEach(b => $(b).disabled = true); status(working);
   const b = $(button); b.classList.remove('finished'); b.classList.add('busy');
@@ -1127,16 +1211,25 @@ function startUpdate() {
   showUpdateScreen(false, 'Updating Home Ledger', 'Your entries stay on this phone.');
   setTimeout(() => AndroidUpdates.apply(), 1900);
 }
-// Called by the phone app when a newer version has been downloaded.
+function updateBar(text, button, action) {
+  $('#updateText').textContent = text; $('#updateNow').textContent = button; $('#updateNow').onclick = action; $('#updateBar').classList.add('show');
+}
+// Called by the phone app when a newer version of these screens has been downloaded.
 window.ledgerUpdateReady = () => {
   if (updating) return;
-  if (billFile || $('dialog[open]')) $('#updateBar').classList.add('show');
+  if ($('dialog[open]') || $('.btn.busy')) updateBar('A new version is ready', 'Update now', startUpdate);
   else startUpdate();
 };
-$('#updateNow').onclick = startUpdate;
+// Called when a newer phone app is waiting and needs a tap. Otherwise it installs by itself after the app is left.
+let offered = false;
+window.ledgerAppUpdate = allowed => {
+  if (updating || offered || $('dialog[open]')) return;
+  offered = true; setTimeout(() => { if (!updating) $('#updateBar').classList.remove('show'); }, 15000);
+  updateBar(allowed ? 'A new app version is ready' : 'Let Home Ledger update itself', allowed ? 'Install' : 'Allow', () => { $('#updateBar').classList.remove('show'); AndroidUpdates.installApp(); });
+};
 
 if (month === thisMonth()) commit();
-resetBill();
+loadBill();
 render();
 show('home');
 if (window.AndroidUpdates) {
