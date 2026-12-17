@@ -2,20 +2,25 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ledger-version" content="202612162014">
-<meta name="ledger-note" content="Automatic updates are working.">
+<meta name="ledger-version" content="202612162026">
+<meta name="ledger-note" content="New glass look, smoother motion, and a redesigned PDF and image.">
 <title>Home Ledger</title>
 <script src="pdf-lib.min.js"></script>
 <script src="household.js"></script>
 <style>
-:root{--ink:#1c2922;--muted:#5d6a62;--paper:#f3f5ef;--card:#fff;--line:#e1e7de;--green:#215a43;--deep:#184633;--mint:#e4f0e7;--gold:#d49a3e;--gold-soft:#faf1df;--red:#a2463c;--red-soft:#fbecea;--bar:66px}
+:root{--ink:#18251e;--muted:#4f5c54;--paper:#eaf1ea;--line:#1c33281a;--green:#215a43;--deep:#184633;--mint:#dcebe1;--gold:#d49a3e;--red:#a2463c;--bar:64px;--foot:96px;
+--glass:linear-gradient(155deg,#fffffff2,#ffffffd9);--edge:#ffffffd9;--shadow:0 12px 32px #1c3c2c1c,inset 0 1px 0 #fff;
+--ease:cubic-bezier(.22,1,.36,1);--pop:cubic-bezier(.34,1.36,.5,1);interpolate-size:allow-keywords}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 Roboto,"Segoe UI",system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;background:#fff}
+body{position:relative;margin:0;min-height:100vh;color:var(--ink);font:16px/1.45 Roboto,"Segoe UI",system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+/* Soft colour behind the glass: one layer stays still, the green one scrolls with the page */
+html::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(70% 38% at 100% 62%,#f3dfb59e,transparent),radial-gradient(80% 42% at 0 78%,#a9d4ba99,transparent),linear-gradient(var(--paper) 82%,#fff)}
+body::before{content:"";position:absolute;inset:0 0 auto;height:440px;z-index:-1;background:radial-gradient(60% 46% at 96% 30%,#e9b95c52,transparent),radial-gradient(70% 60% at 0 62%,#4fa57c73,transparent),linear-gradient(#215a43 0 18%,#2b6f53 62%,#2b6f5300);-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent)}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
 h1,h2,p,dl,dd{margin:0}
-h1{font-size:26px;line-height:1.2;letter-spacing:-.5px}
+h1{font-size:28px;line-height:1.2;letter-spacing:-.6px}
 h2{font-size:17px;letter-spacing:-.1px}
 small{font-size:13px;color:var(--muted)}
 :focus-visible{outline:3px solid #d49a3ea8;outline-offset:2px}
@@ -25,137 +30,155 @@ small{font-size:13px;color:var(--muted)}
 [hidden]{display:none!important}
 
 /* Header and month */
-.top{position:sticky;top:0;z-index:5;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px 10px 18px}
+.top{position:sticky;top:0;z-index:5;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px 10px 18px;background:linear-gradient(#215a43,#215a43c7);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5)}
 .brand{display:flex;align-items:center;gap:9px;font-weight:700;white-space:nowrap}
 .brand .icon{stroke:#f0c069}
-.month{display:flex;align-items:center;background:#ffffff1c;border-radius:14px}
-.month button{width:44px;height:44px;display:grid;place-items:center;border-radius:14px}
-.month button:active{background:#ffffff26}
-.month-label{position:relative;min-width:96px;text-align:center;font-weight:650;line-height:44px}
+.month{display:flex;align-items:center;background:#ffffff1f;border:1px solid #ffffff38;border-radius:99px;box-shadow:inset 0 1px 0 #ffffff2e}
+.month button{width:44px;height:42px;display:grid;place-items:center;border-radius:99px;transition:background .2s,transform .35s var(--pop)}
+.month button:active{background:#ffffff2e;transform:scale(.88)}
+.month-label{position:relative;min-width:96px;text-align:center;font-weight:650;line-height:42px}
 .month-label input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .month-label:focus-within{outline:3px solid #f0c069;border-radius:8px}
 
 /* Views */
-main{padding-bottom:calc(var(--bar) + 28px)}
-.view{animation:view-in .22s ease both}
-.page{max-width:720px;margin:auto;padding:22px 16px 0;display:grid;gap:18px}
-.lead{color:var(--muted);margin-top:4px}
-.hero{position:relative;overflow:hidden;background:var(--green);color:#fff;padding:18px 0 62px}
+main{padding-bottom:calc(var(--foot) + 20px);overflow-x:clip}
+.page{max-width:720px;margin:auto;padding:22px 16px 0;display:grid;gap:16px}
+.title{color:#fff;padding:0 2px 2px}
+.lead{color:#d9eae0;margin-top:3px}
+.hero{position:relative;overflow:hidden;color:#fff;padding:20px 0 100px}
 .hero>div{max-width:720px;margin:auto;padding:0 18px;position:relative}
-.hero .roof{position:absolute;right:-46px;top:-18px;width:250px;height:250px;fill:none;stroke:#fff;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;opacity:.09}
-.hero p{color:#cfe4d6}
-.hero .total{display:block;font-size:46px;line-height:1.1;letter-spacing:-1.6px;margin:2px 0 4px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-radius:18px;padding:14px 4px;margin-top:-42px;position:relative;box-shadow:0 8px 24px #1c332817}
+.hero .roof{position:absolute;right:-46px;top:-18px;width:250px;height:250px;fill:none;stroke:#fff;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;opacity:.13}
+.hero p{color:#d9eae0}
+.hero .total{display:block;font-size:48px;line-height:1.1;letter-spacing:-1.7px;margin:2px 0 4px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:-84px;padding:15px 4px;position:relative;color:#fff;border-radius:22px;background:linear-gradient(150deg,#ffffff3d,#ffffff1c);border:1px solid #ffffff59;box-shadow:0 14px 34px #10291e38,inset 0 1px 0 #ffffff59;-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
 .stats div{padding:0 12px;min-width:0}
-.stats div+div{border-left:1px solid var(--line)}
-.stats small{display:block;line-height:1.25}
+.stats div+div{border-left:1px solid #ffffff3d}
+.stats small{display:block;line-height:1.25;color:#e6f2ea}
 .stats .money{font-size:18px}
 
-/* Cards and lists */
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+/* Glass cards and lists */
+.card{background:var(--glass);border:1px solid var(--edge);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
 .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 12px 13px 16px}
 .card-head small{display:block}
-.card-head .money{font-size:17px}
-.line{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 16px;text-align:left;border-top:1px solid var(--line)}
+.line{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 16px;text-align:left;border-top:1px solid var(--line);transition:background .25s}
 .line .text{flex:1;min-width:0}
 .line b{display:block;font-weight:600;overflow-wrap:anywhere}
 .line small{display:block;overflow-wrap:anywhere}
-button.line:active,summary.line:active{background:#f7f9f5}
+button.line:active,summary.line:active{background:#215a4314;transition-duration:.05s}
 .owe{color:var(--green)}.credit{color:var(--red)}
-.avatar{width:40px;height:40px;flex:none;border-radius:13px;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--mint);color:var(--green)}
-.avatar.t1{background:var(--gold-soft);color:#7d5410}.avatar.t2{background:#e6edf3;color:#345571}.avatar.t3{background:#f5e9e4;color:#8a4a34}
+.avatar{width:40px;height:40px;flex:none;border-radius:14px;display:grid;place-items:center;font-weight:700;font-size:14px;background:linear-gradient(145deg,#e9f5ed,#c6e0d0);color:var(--green);box-shadow:inset 0 1px 0 #ffffffd9,0 2px 6px #1c3c2c1a}
+.avatar.t1{background:linear-gradient(145deg,#fdf5e4,#f2dcae);color:#73490a}.avatar.t2{background:linear-gradient(145deg,#eef4f9,#cbdbe7);color:#2c4a64}.avatar.t3{background:linear-gradient(145deg,#fbf0ec,#ecd0c5);color:#7d3f2a}
 summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}
-summary .chev{width:18px;height:18px;color:var(--muted);transition:transform .2s}
+summary .chev{width:18px;height:18px;color:var(--muted);transition:transform .45s var(--ease)}
 details[open] .chev{transform:rotate(180deg)}
+details::details-content{height:0;opacity:0;overflow:clip;transition:height .42s var(--ease),opacity .3s ease,content-visibility .42s allow-discrete}
+details[open]::details-content{height:auto;opacity:1}
 .sum{padding:2px 16px 14px 68px}
 .sum div{display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:14px;color:var(--muted)}
 .sum .money{font-weight:500;color:var(--ink)}
 .empty{padding:6px 16px 18px;color:var(--muted);font-size:15px}
-.tag{font-size:12px;font-weight:650;color:var(--green);background:var(--mint);border-radius:99px;padding:3px 10px}
+.tag{font-size:12px;font-weight:650;color:var(--green);background:#215a431f;border-radius:99px;padding:3px 10px}
 
 /* Buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:14px;font-weight:650;background:var(--mint);color:var(--green);transition:background .15s,opacity .15s}
-.btn:active{background:#d3e6d9}
-.btn.main{background:var(--green);color:#fff}.btn.main:active{background:var(--deep)}
-.btn.danger{background:var(--red-soft);color:var(--red)}
-.btn.small{min-height:44px;padding:0 14px 0 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:16px;font-weight:650;color:var(--green);background:linear-gradient(160deg,#e6f3ea,#cfe5d7);box-shadow:inset 0 1px 0 #ffffffd9,0 2px 8px #1c3c2c14;transition:transform .4s var(--pop),filter .2s,opacity .2s}
+.btn:active{transform:scale(.955);filter:brightness(.96);transition-duration:.12s}
+.btn.main{color:#fff;background:linear-gradient(160deg,#30805f,#1d5640);box-shadow:inset 0 1px 0 #ffffff4d,0 8px 20px #215a4347}
+.btn.danger{color:var(--red);background:linear-gradient(160deg,#fdf1ef,#f4d8d4)}
+.btn.small{min-height:44px;padding:0 14px 0 10px;border-radius:99px}
 .btn .icon{width:20px;height:20px}
 .btn:disabled{opacity:.5;cursor:default}
 
 /* Report */
-.drop{display:flex;align-items:center;gap:14px;padding:15px 16px;background:var(--card);border:1.5px dashed #a9bfaf;border-radius:18px;cursor:pointer}
+.send{display:grid;gap:12px;padding:14px}
+.drop{display:flex;align-items:center;gap:14px;padding:14px;border:1.5px dashed #8fae9b;border-radius:16px;background:#ffffff80;cursor:pointer;transition:background .3s,border-color .3s,transform .4s var(--pop)}
+.drop:active{transform:scale(.98)}
 .drop:focus-within{outline:3px solid #d49a3ea8;outline-offset:2px}
-.drop.ok{border-style:solid;border-color:#9cc3aa;background:#f6faf6}
+.drop.ok{border-style:solid;border-color:#7fb596;background:#e3f2e8b3}
 .drop .avatar .icon{width:22px;height:22px}
 .drop b{display:block;font-weight:650}.drop small{display:block;overflow-wrap:anywhere}
-.preview{display:block;border-radius:18px;border:1px solid var(--line);overflow:hidden;background:var(--card)}
+.preview{display:block;border-radius:22px;border:1px solid var(--edge);box-shadow:var(--shadow);overflow:hidden;background:#fff}
 .preview canvas{display:block;width:100%;height:auto}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .actions .main{grid-column:1/-1;min-height:54px}
-.note{min-height:20px;font-size:14px;color:var(--muted);text-align:center}
+.note{font-size:14px;color:var(--muted);text-align:center}.note:empty{display:none}
 
-/* Tab bar */
-.tabs{position:fixed;z-index:6;left:0;right:0;bottom:0;height:var(--bar);display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line)}
-.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:600;color:var(--muted)}
-.tabs .icon{width:56px;height:30px;padding:3px 0;border-radius:99px;transition:background .18s}
-.tabs [aria-current]{color:var(--green)}.tabs [aria-current] .icon{background:var(--mint)}
+/* Floating tab bar. The fade below it lets content melt into the bottom edge of the screen. */
+.tabs{position:fixed;z-index:6;left:0;right:0;bottom:0;height:var(--foot);padding:12px 14px 14px;pointer-events:none}
+.tabs::before{content:"";position:absolute;inset:0;background:linear-gradient(#fff0,#ffffffa6 62%,#fff)}
+.tab-glass{position:relative;height:var(--bar);max-width:460px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);padding:5px;border-radius:99px;pointer-events:auto;background:linear-gradient(160deg,#ffffffd1,#ffffff94);border:1px solid #ffffffe6;box-shadow:0 12px 30px #16332638,0 1px 3px #1633261f,inset 0 1px 0 #fff;-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8)}
+.tab-pill{position:absolute;left:0;top:0;border-radius:99px;background:linear-gradient(160deg,#30805f,#1d5640);box-shadow:inset 0 1px 0 #ffffff4d,0 6px 14px #215a4340;transition:transform .55s var(--pop),width .4s var(--ease)}
+.tabs button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:99px;font-size:12px;font-weight:600;color:#3e4c44;transition:color .3s}
+.tabs .icon{width:23px;height:23px;transition:transform .5s var(--pop)}
+.tabs button:active .icon{transform:scale(.84)}
+.tabs [aria-current]{color:#fff}.tabs [aria-current] .icon{transform:translateY(-1px) scale(1.04)}
 
-/* Sheets */
-dialog{border:0;padding:0;color:inherit;background:var(--card);width:100%;max-width:520px}
-dialog::backdrop{background:#12251c80;animation:fade .2s ease both}
-.sheet{margin:auto auto 0;max-height:94vh;border-radius:24px 24px 0 0;overflow:auto}
-.sheet[open]{animation:sheet-in .26s cubic-bezier(.2,.8,.3,1) both}
-.sheet form{display:grid;gap:18px;padding:18px 18px 20px}
-.sheet-head{display:flex;align-items:center;justify-content:space-between}
-.sheet-head h2{font-size:20px}
-.close{width:44px;height:44px;margin:-6px -8px -6px 0;display:grid;place-items:center;border-radius:14px;color:var(--muted)}
+/* Sheets and pop-ups: the page behind is blurred once, and the sheet is see-through on top of it */
+dialog{border:0;padding:0;color:inherit;width:100%;max-width:520px;background:linear-gradient(165deg,#fffffff5,#f4faf6e0);box-shadow:0 -14px 50px #0f241a40,inset 0 1px 0 #fff}
+dialog::backdrop{background:#10271c66;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);animation:fade .34s ease backwards}
+dialog.closing::backdrop{animation:fade-out .26s ease forwards}
+.sheet{margin:auto auto 0;max-height:94vh;border-radius:30px 30px 0 0;overflow:auto;overscroll-behavior:contain;will-change:transform}
+.sheet[open]{animation:sheet-in .48s var(--ease) backwards}
+.sheet.closing{animation:sheet-out .26s cubic-bezier(.4,0,.9,.6) forwards}
+.sheet form{display:grid;gap:18px;padding:0 18px 20px}
+.sheet-head{position:relative;display:flex;align-items:center;justify-content:space-between;margin:0 -18px -4px;padding:24px 18px 4px;touch-action:none;cursor:grab}
+.sheet-head::before{content:"";position:absolute;top:9px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:9px;background:#1c332833}
+.sheet-head h2{font-size:21px;letter-spacing:-.3px}
+.close{width:44px;height:44px;margin:-4px -6px -4px 0;display:grid;place-items:center;border-radius:99px;color:var(--muted);background:#1c33280f;transition:transform .4s var(--pop)}
+.close:active{transform:scale(.88)}
 .field{display:grid;gap:6px}
 .field>span,legend{font-size:14px;font-weight:600;color:var(--muted);padding:0}
-.field input{width:100%;height:52px;border:1.5px solid var(--line);border-radius:14px;background:#fafbf8;color:var(--ink);font-weight:400;padding:0 14px;outline:none}
-.field input:focus{border-color:var(--green);background:#fff}
-.amount{position:relative}.amount i{position:absolute;left:16px;top:50%;transform:translateY(-50%);font:700 26px/1 inherit;font-style:normal;font-size:26px;font-weight:700;color:var(--muted)}
+.field input{width:100%;height:52px;border:1.5px solid #1c332824;border-radius:16px;background:#ffffffb8;color:var(--ink);font-weight:400;padding:0 14px;outline:none;transition:border-color .25s,box-shadow .25s,background .25s}
+.field input:focus{border-color:var(--green);background:#fff;box-shadow:0 0 0 4px #215a431f}
+.amount{position:relative}.amount i{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-style:normal;font-size:26px;font-weight:700;color:var(--muted)}
 .amount input{height:68px;padding-left:38px;font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield}
 .amount input::-webkit-inner-spin-button{display:none}
 fieldset{border:0;margin:0;padding:0;min-width:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .chips label{position:relative}
 .chips input{position:absolute;opacity:0;inset:0}
-.chips span{display:block;padding:11px 16px;border-radius:13px;border:1.5px solid var(--line);font-weight:600;overflow-wrap:anywhere}
+.chips span{display:block;padding:11px 16px;border-radius:99px;border:1.5px solid #1c332824;background:#ffffff99;font-weight:600;overflow-wrap:anywhere;transition:background .25s,color .25s,border-color .25s,transform .4s var(--pop)}
+.chips label:active span{transform:scale(.95)}
 .chips input:checked+span{background:var(--green);border-color:var(--green);color:#fff}
 .chips input:focus-visible+span{outline:3px solid #d49a3ea8;outline-offset:2px}
 .chips.two{display:grid;grid-template-columns:1fr 1fr}.chips.two span{text-align:center}
-.problem{color:var(--red);font-size:14px;font-weight:600}.problem:empty{display:none}
+.problem{color:var(--red);font-size:14px;font-weight:600;animation:nudge .4s ease}.problem:empty{display:none}
 .sheet-foot{display:flex;gap:10px}.sheet-foot .main{flex:1}
-.ask{margin:auto;width:calc(100% - 40px);max-width:380px;border-radius:22px;padding:22px}
-.ask[open]{animation:view-in .2s ease both}
+.ask{margin:auto;width:calc(100% - 40px);max-width:380px;border-radius:28px;padding:22px;box-shadow:0 24px 60px #0f241a59,inset 0 1px 0 #fff}
+.ask[open]{animation:pop-in .42s var(--pop) backwards}
+.ask.closing{animation:pop-out .22s ease forwards}
 .ask p{margin:8px 0 20px;color:var(--muted)}
 .ask form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 
 /* Messages and updates */
-.toast,.update-bar{position:fixed;z-index:20;left:50%;bottom:calc(var(--bar) + 14px);width:max-content;max-width:calc(100% - 28px);display:flex;align-items:center;gap:16px;padding:8px 10px 8px 18px;min-height:52px;border-radius:15px;background:var(--ink);color:#fff;font-size:15px;visibility:hidden;opacity:0;transform:translate(-50%,16px);transition:transform .22s ease,opacity .22s ease,visibility .22s}
+.toast,.update-bar{position:fixed;z-index:20;left:50%;bottom:calc(var(--foot) + 4px);width:max-content;max-width:calc(100% - 28px);display:flex;align-items:center;gap:16px;padding:8px 10px 8px 20px;min-height:52px;border-radius:99px;background:#16261edb;border:1px solid #ffffff2e;color:#fff;font-size:15px;box-shadow:0 14px 34px #10291e4d;-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);visibility:hidden;opacity:0;transform:translate(-50%,28px) scale(.92);transition:transform .5s var(--pop),opacity .25s ease,visibility .5s}
 .toast.show,.update-bar.show{visibility:visible;opacity:1;transform:translate(-50%,0)}
-.toast button{color:#f0c069;font-weight:700;min-height:44px;padding:0 10px}
-.toast button[hidden]+*{padding-right:8px}
-.update-bar{background:var(--deep)}
-.update-screen{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:28px;text-align:center;background:var(--green);color:#fff}.update-screen.show{display:flex;animation:fade .35s ease both}.update-screen.done{animation:none}.update-screen.leave{animation:up-out .55s cubic-bezier(.6,0,.2,1) both}
-.update-screen svg{width:104px;height:104px;fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.update-screen path{stroke-dasharray:1;stroke-dashoffset:1}.update-screen.show .house{animation:draw 1.1s ease .15s forwards}.update-screen .check{stroke:#f0c069;stroke-width:5}.update-screen.done .house{stroke-dashoffset:0;animation:none}.update-screen.done .check{animation:draw .55s ease .25s forwards}
-.update-screen strong{font-size:23px;letter-spacing:-.4px}.update-screen p{max-width:32ch;color:#d8eee0}.update-track{width:170px;height:5px;margin-top:14px;border-radius:9px;background:#ffffff2e;overflow:hidden}.update-track i{display:block;height:100%;border-radius:9px;background:#f0c069;transform:scaleX(0);transform-origin:left}.update-screen.show .update-track i{animation:fill 1.7s ease-in-out .15s forwards}.update-screen.done .update-track{visibility:hidden}
-@keyframes draw{to{stroke-dashoffset:0}}@keyframes fill{to{transform:scaleX(1)}}@keyframes fade{from{opacity:0}}@keyframes up-out{to{transform:translateY(-100%)}}
-@keyframes view-in{from{opacity:0;transform:translateY(6px)}}@keyframes sheet-in{from{transform:translateY(100%)}}
+.toast button{color:#f5cb7d;font-weight:700;min-height:44px;padding:0 10px}
+.toast span:has(+[hidden]){padding-right:10px}
+.update-bar{background:#184633e6}
+.update-screen{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:28px;text-align:center;color:#fff;background:radial-gradient(60% 40% at 90% 18%,#e9b95c59,transparent),radial-gradient(80% 50% at 0 82%,#4fa57c99,transparent),#215a43}.update-screen.show{display:flex;animation:fade .45s ease backwards}.update-screen.done{animation:none}.update-screen.leave{animation:melt .6s var(--ease) forwards}
+.update-screen svg{width:132px;height:132px;padding:22px;border-radius:38px;background:linear-gradient(150deg,#ffffff3d,#ffffff17);border:1px solid #ffffff59;box-shadow:0 20px 50px #0f241a4d,inset 0 1px 0 #ffffff59;margin-bottom:10px;fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;animation:pop-in .6s var(--pop) backwards}.update-screen path{stroke-dasharray:1;stroke-dashoffset:1}.update-screen.show .house{animation:draw 1.2s var(--ease) .2s forwards}.update-screen .check{stroke:#f5cb7d;stroke-width:5}.update-screen.done .house{stroke-dashoffset:0;animation:none}.update-screen.done .check{animation:draw .6s var(--ease) .35s forwards}
+.update-screen strong{font-size:24px;letter-spacing:-.4px}.update-screen p{max-width:32ch;color:#e0efe6}.update-track{width:170px;height:6px;margin-top:14px;border-radius:9px;background:#ffffff2e;overflow:hidden}.update-track i{display:block;height:100%;border-radius:9px;background:#f5cb7d;transform:scaleX(0);transform-origin:left}.update-screen.show .update-track i{animation:fill 1.7s cubic-bezier(.5,0,.2,1) .15s forwards}.update-screen.done .update-track{visibility:hidden}
+@keyframes draw{to{stroke-dashoffset:0}}@keyframes fill{to{transform:scaleX(1)}}@keyframes fade{from{opacity:0}}@keyframes fade-out{to{opacity:0}}@keyframes melt{to{opacity:0;transform:scale(1.08)}}
+@keyframes sheet-in{from{transform:translateY(100%)}}@keyframes sheet-out{from{transform:translateY(var(--drag,0px))}to{transform:translateY(100%)}}
+@keyframes pop-in{from{opacity:0;transform:scale(.86) translateY(14px)}}@keyframes pop-out{to{opacity:0;transform:scale(.94)}}
+@keyframes nudge{25%{transform:translateX(-5px)}60%{transform:translateX(4px)}}
 
 /* Wide screens: tabs move to the side */
 @media(min-width:860px){
-:root{--bar:0px}
-body{padding-left:210px}
-.tabs{top:0;right:auto;width:210px;height:auto;grid-template-columns:1fr;align-content:start;gap:4px;padding:84px 12px 0;border:0;border-right:1px solid var(--line)}
-.tabs button{flex-direction:row;justify-content:flex-start;gap:12px;font-size:15px;min-height:48px;padding:0 14px;border-radius:14px}
-.tabs .icon{width:24px;height:24px;padding:0;background:none!important}.tabs [aria-current]{background:var(--mint)}
+:root{--foot:0px}
+body{padding-left:226px}body::before{left:226px}
+.tabs{top:0;right:auto;width:226px;height:auto;padding:84px 14px 14px;z-index:4}
+.tabs::before{background:linear-gradient(#ffffffb3,#ffffff73);border-right:1px solid #ffffffd9}
+.tab-glass{height:auto;grid-template-columns:1fr;gap:4px;border-radius:24px}
+.tabs button{flex-direction:row;justify-content:flex-start;gap:12px;font-size:15px;min-height:48px;padding:0 16px;border-radius:18px}.tab-pill{border-radius:18px}
 main{padding-bottom:40px}
-.sheet{margin:auto;border-radius:24px}
+.toast,.update-bar{bottom:24px}
+.sheet{margin:auto;border-radius:30px}.sheet[open]{animation-name:pop-in}.sheet.closing{animation-name:pop-out}
 .preview{max-width:440px;width:100%;margin:auto}
 }
-@media(max-width:350px){.brand span{display:none}.stats .money{font-size:16px}.stats div{padding:0 8px}.hero .total{font-size:40px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after,::backdrop{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+@media(max-width:350px){.brand span{display:none}.stats .money{font-size:16px}.stats div{padding:0 8px}.hero .total{font-size:42px}}
+@media(prefers-reduced-transparency:reduce){.card,.tab-glass,dialog{background:#fff}.stats{background:#2b6f53}.top{background:#215a43}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after,::backdrop,::details-content{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 </style></head>
 <body>
 <svg hidden><defs>
@@ -188,36 +211,36 @@ main{padding-bottom:40px}
 </section>
 
 <section class="view" id="view-spending" aria-label="Spending" hidden><div class="page">
-  <div><h1>Spending</h1><p class="lead">Tap any line to change it.</p></div>
+  <div class="title"><h1>Spending</h1><p class="lead">Tap any line to change it.</p></div>
   <div class="card"><div class="card-head"><div><h2>Monthly bills</h2><small>Split equally, repeats monthly</small></div><button class="btn small" data-add="fixed"><svg class="icon"><use href="#i-plus"/></svg>Add</button></div><div id="fixedRows"></div></div>
   <div class="card"><div class="card-head"><div><h2>Shared purchases</h2><small>Split, and the buyer is credited</small></div><button class="btn small" data-add="spend"><svg class="icon"><use href="#i-plus"/></svg>Add</button></div><div id="spendRows"></div></div>
   <div class="card"><div class="card-head"><div><h2>Personal</h2><small>Between you and one roommate</small></div><button class="btn small" data-add="transactions"><svg class="icon"><use href="#i-plus"/></svg>Add</button></div><div id="transactionRows"></div></div>
 </div></section>
 
 <section class="view" id="view-report" aria-label="Report" hidden><div class="page">
-  <div><h1>Report</h1><p class="lead">Send the month to your group, or save it.</p></div>
-  <label class="drop" id="billDrop"><input class="sr" type="file" id="electricityBill" accept="application/pdf,.pdf"><span class="avatar"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg></span><span><b id="billTitle"></b><small id="billStatus" aria-live="polite"></small></span></label>
+  <div class="title"><h1>Report</h1><p class="lead">Send the month to your group, or save it.</p></div>
+  <div class="card send"><label class="drop" id="billDrop"><input class="sr" type="file" id="electricityBill" accept="application/pdf,.pdf"><span class="avatar"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg></span><span><b id="billTitle"></b><small id="billStatus" aria-live="polite"></small></span></label>
   <div class="actions"><button class="btn main" id="shareReport"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg>Send to WhatsApp</button><button class="btn" id="savePdf"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg>Save PDF</button><button class="btn" id="savePng"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg>Save image</button></div>
-  <p class="note" id="downloadStatus" aria-live="polite"></p>
+  <p class="note" id="downloadStatus" aria-live="polite"></p></div>
   <div class="preview" id="preview" role="img" aria-label="Preview of the settlement image"></div>
 </div></section>
 
 <section class="view" id="view-people" aria-label="People" hidden><div class="page">
-  <div><h1>People</h1><p class="lead" id="peopleDesc"></p></div>
+  <div class="title"><h1>People</h1><p class="lead" id="peopleDesc"></p></div>
   <div class="card"><div class="card-head"><div><h2>Household</h2><small>Tap a name to change or remove it</small></div><button class="btn small" id="addPerson"><svg class="icon"><use href="#i-plus"/></svg>Add</button></div><div id="members"></div></div>
   <p class="note">Everything is saved on this device automatically.</p>
 </div></section>
 </main>
 
-<nav class="tabs" aria-label="Sections">
+<nav class="tabs" aria-label="Sections"><div class="tab-glass"><span class="tab-pill" id="tabPill"></span>
   <button data-tab="home"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Home</button>
   <button data-tab="spending"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Spending</button>
   <button data-tab="report"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg>Report</button>
   <button data-tab="people"><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg>People</button>
-</nav>
+</div></nav>
 
 <dialog class="sheet" id="sheet" aria-labelledby="sheetTitle"><form id="sheetForm" novalidate autocomplete="off">
-  <div class="sheet-head"><h2 id="sheetTitle"></h2><button type="button" class="close" id="sheetClose" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></div>
+  <div class="sheet-head" id="sheetHead"><h2 id="sheetTitle"></h2><button type="button" class="close" id="sheetClose" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></div>
   <div id="sheetBody" style="display:grid;gap:18px"></div>
   <p class="problem" id="sheetProblem" role="alert"></p>
   <div class="sheet-foot"><button type="button" class="btn danger" id="sheetDelete">Remove</button><button class="btn main">Save</button></div>
@@ -385,19 +408,50 @@ function renamePerson(old, value) {
 
 /* ---------- Screen ---------- */
 let tab = 'home';
-function avatar(name) {
-  const letters = name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase(), tone = [...name].reduce((a, c) => a + c.charCodeAt(0), 0) % 4;
-  return `<span class="avatar t${tone}" aria-hidden="true">${esc(letters)}</span>`;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+// Slides the current tab's cards in one after another, from the side the user is moving towards.
+function enter(x) {
+  if (calm.matches) return;
+  $('#view-' + tab).querySelectorAll('.hero>div, .page>*').forEach((el, i) => el.animate(
+    [{opacity: 0, transform: `translate(${x}px,${x ? 0 : 18}px)`}, {opacity: 1, transform: 'none'}],
+    {duration: 460, delay: Math.min(i, 5) * 40, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards'}));
 }
+function movePill() {
+  const b = $('.tabs [aria-current]'), p = $('#tabPill');
+  if (!b) return;
+  if (!p.style.width) p.animate([{opacity: 0}, {opacity: 1}], 300); else p.style.transition = '';
+  if (!p.style.width) p.style.transition = 'none';
+  p.style.width = b.offsetWidth + 'px'; p.style.height = b.offsetHeight + 'px';
+  p.style.transform = `translate(${b.offsetLeft}px,${b.offsetTop}px)`;
+}
+addEventListener('resize', movePill);
+// Rolls an amount to its new value. The timeout guarantees the exact figure is what stays on screen.
+function rollTo(sel, value) {
+  const el = $(sel), from = el._value ?? value, start = performance.now(), run = el._run = {};
+  el._value = value;
+  const finish = () => { if (el._run === run) { el._run = null; el.textContent = fmt(value); } };
+  if (from === value || calm.matches || tab !== 'home') return finish();
+  const frame = now => {
+    if (el._run !== run) return;
+    const k = Math.min(1, Math.max(0, now - start) / 650);
+    if (k === 1) return finish();
+    el.textContent = fmt(from + (value - from) * (1 - (1 - k) ** 4));
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame); setTimeout(finish, 750);
+}
+const initials = name => name.split(' ').map(w => [...w][0]).slice(0, 2).join('').toUpperCase();
+const toneOf = name => [...name].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 4;
+const avatar = name => `<span class="avatar t${toneOf(name)}" aria-hidden="true">${esc(initials(name))}</span>`;
 const signed = n => (n < 0 ? '−' : '') + fmt(Math.abs(n));
 
 function renderHome() {
   const c = calc(), list = members(), collect = list.reduce((a, p) => a + Math.max(0, c.balances[p]), 0), payers = list.filter(p => c.balances[p] > 0).length;
-  $('#collect').textContent = fmt(collect);
+  rollTo('#collect', collect);
   $('#collectNote').textContent = !list.length ? 'Add your roommates to split the costs' : payers ? `from ${plural(payers, 'roommate')}` : 'Nobody owes you this month';
-  $('#statTotal').textContent = fmt(c.total);
-  $('#statShare').textContent = fmt(c.share);
-  $('#statPaid').textContent = fmt(c.advanceTotal);
+  rollTo('#statTotal', c.total);
+  rollTo('#statShare', c.share);
+  rollTo('#statPaid', c.advanceTotal);
   $('#settlements').innerHTML = [...list, db.host].map(p => {
     const n = c.balances[p], note = p === db.host ? 'Your own share' : n > 0 ? 'Pays you' : n < 0 ? 'In credit' : 'Nothing to pay';
     const rows = breakdown(c, p).map(([label, v]) => `<div><span>${esc(label)}</span><span class="money">${signed(v)}</span></div>`).join('');
@@ -433,18 +487,21 @@ function render() {
   renderHome(); renderSpending(); renderPeople(); renderReport();
 }
 function show(name) {
+  const order = ['home', 'spending', 'report', 'people'], step = Math.sign(order.indexOf(name) - order.indexOf(tab));
   tab = name;
   document.querySelectorAll('.view').forEach(v => v.hidden = v.id !== 'view-' + name);
   document.querySelectorAll('[data-tab]').forEach(b => b.dataset.tab === name ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   if (name !== 'report') $('#preview').replaceChildren();
   renderReport();
   scrollTo(0, 0);
+  movePill();
+  enter(step * 44);
 }
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => show(b.dataset.tab));
 // The phone's back button: close what is open, then go Home, then leave the app.
 window.ledgerBack = () => {
-  const open = [...document.querySelectorAll('dialog[open]')].at(-1);
-  if (open) { open.close(); return true; }
+  const open = [...document.querySelectorAll('dialog[open]')].filter(d => !d._closing);
+  if (open.length) { closeDialog($('#ask').open ? $('#ask') : open[0], 'no'); return true; }
   if (tab !== 'home') { show('home'); return true; }
   return false;
 };
@@ -458,11 +515,34 @@ function toast(text, undo) {
   clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, undo ? 6500 : 4000);
 }
 function hideToast() { $('#toast').classList.remove('show'); }
+// Plays the closing motion, then really closes.
+function closeDialog(d, value) {
+  if (!d.open || d._closing) return;
+  d.classList.add('closing');
+  d._closing = setTimeout(() => finishClosing(d, value), calm.matches ? 0 : 250);
+}
+function finishClosing(d, value) {
+  clearTimeout(d._closing); d._closing = null;
+  d.classList.remove('closing'); d.style.removeProperty('--drag'); d.style.transform = '';
+  if (d.open) d.close(value);
+  answer(d, value === 'yes');
+}
+// Answers a waiting ask() once. Not tied to the browser's close event, which can arrive late and hit the next question.
+function answer(d, yes) { const done = d._done; d._done = null; done?.(yes); }
+function openDialog(d) {
+  if (d.open) finishClosing(d);
+  d.showModal();
+}
+document.querySelectorAll('dialog').forEach(d => {
+  d.oncancel = e => { e.preventDefault(); closeDialog(d, 'no'); };
+  d.onclose = () => { if (!d.open) answer(d, false); };
+});
+$('#ask form').onsubmit = e => { e.preventDefault(); closeDialog($('#ask'), e.submitter?.value || 'no'); };
 function ask(title, text, action) {
   const d = $('#ask');
   $('#askTitle').textContent = title; $('#askText').textContent = text; $('#askYes').textContent = action;
-  d.returnValue = 'no'; d.showModal();
-  return new Promise(done => d.onclose = () => done(d.returnValue === 'yes'));
+  openDialog(d);
+  return new Promise(done => d._done = done);
 }
 
 /* ---------- Sheets ---------- */
@@ -470,15 +550,38 @@ let sheetSave, sheetRemove;
 function openSheet({title, body, save, remove, focus}) {
   $('#sheetTitle').textContent = title; $('#sheetBody').innerHTML = body; $('#sheetProblem').textContent = '';
   sheetSave = save; sheetRemove = remove; $('#sheetDelete').hidden = !remove;
-  hideToast(); $('#sheet').showModal();
-  if (focus) $('#sheetBody input').focus(); else $('#sheetClose').focus({focusVisible: false});
+  hideToast(); openDialog($('#sheet')); $('#sheet').scrollTop = 0;
+  $('#sheetClose').focus({focusVisible: false});
+  // Wait for the sheet to arrive before the keyboard opens, so the two motions do not fight.
+  const first = $('#sheetBody input');
+  if (focus) setTimeout(() => { if (first.isConnected && $('#sheet').open) first.focus(); }, calm.matches ? 0 : 380);
 }
-$('#sheetClose').onclick = () => $('#sheet').close();
+$('#sheetClose').onclick = () => closeDialog($('#sheet'));
+// Drag the top of a sheet down to dismiss it.
+{
+  const head = $('#sheetHead'), sheet = $('#sheet');
+  let from = null, drag = 0, time = 0;
+  head.onpointerdown = e => {
+    if (e.target.closest('button') || sheet._closing || innerWidth >= 860) return;
+    from = e.clientY; drag = 0; time = e.timeStamp; head.setPointerCapture(e.pointerId);
+  };
+  head.onpointermove = e => {
+    if (from === null) return;
+    drag = Math.max(0, e.clientY - from); sheet.style.transform = `translateY(${drag}px)`;
+  };
+  head.onpointerup = head.onpointercancel = e => {
+    if (from === null) return;
+    const speed = drag / Math.max(1, e.timeStamp - time);
+    from = null; sheet.style.transform = '';
+    if (e.type === 'pointerup' && (drag > 120 || (drag > 24 && speed > .55))) { sheet.style.setProperty('--drag', drag + 'px'); closeDialog(sheet); }
+    else if (drag) sheet.animate([{transform: `translateY(${drag}px)`}, {transform: 'none'}], {duration: 380, easing: 'cubic-bezier(.22,1,.36,1)'});
+  };
+}
 $('#sheetDelete').onclick = () => sheetRemove();
 $('#sheetForm').onsubmit = e => {
   e.preventDefault();
   const problem = sheetSave(Object.fromEntries(new FormData(e.target)));
-  if (problem) $('#sheetProblem').textContent = problem; else $('#sheet').close();
+  if (problem) $('#sheetProblem').textContent = problem; else closeDialog($('#sheet'));
 };
 const textField = (label, name, value, placeholder) => `<label class="field"><span>${label}</span><input name="${name}" value="${esc(value)}" placeholder="${placeholder}" maxlength="${name === 'name' ? 40 : 120}" enterkeyhint="done"></label>`;
 const amountField = value => `<label class="field"><span>Amount</span><span class="amount"><i>$</i><input name="amount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" value="${money(value) || ''}" enterkeyhint="done"></span></label>`;
@@ -509,7 +612,7 @@ function openEntry(kind, i) {
     },
     remove: isNew ? null : () => {
       const before = JSON.stringify(db), was = month;
-      rows.splice(i, 1); keep(); $('#sheet').close();
+      rows.splice(i, 1); keep(); closeDialog($('#sheet'));
       toast(`${x.title || x.reason || 'Entry'} removed`, () => { db = JSON.parse(before); draft = null; month = was; store(); render(); });
     }
   });
@@ -528,7 +631,7 @@ function openPerson(name) {
       if (problem) { $('#sheetProblem').textContent = problem; return; }
       const credit = -(carryInto(month)[name] || 0);
       if (!await ask(`Remove ${name}?`, `They stop sharing costs from ${from}. Earlier months stay the same.` + (credit > 0 ? ` You still owe them ${fmt(credit)} in credit.` : ''), 'Remove')) return;
-      removePerson(name); $('#sheet').close(); toast(`${name} removed from ${from}`);
+      removePerson(name); closeDialog($('#sheet')); toast(`${name} removed from ${from}`);
     }
   });
 }
@@ -542,9 +645,11 @@ $('#addPerson').onclick = () => openPerson();
 
 /* ---------- Month ---------- */
 function goTo(m) {
+  const step = m > month ? 1 : -1;
   month = m; draft = null; resetBill(); hideToast();
   if (month === thisMonth()) commit();
   render();
+  enter(step * 44);
 }
 $('#monthInput').onchange = e => { if (e.target.value && e.target.value !== month) goTo(e.target.value); };
 $('#monthInput').onclick = e => { try { e.target.showPicker(); } catch {} };
@@ -584,101 +689,66 @@ function hasCurrentBill() {
   return false;
 }
 
-function drawReport(canvas, scale) {
-  const c = calc(), s = state(), host = db.host, W = 1080, pad = 58, breaks = [], ctx = canvas.getContext('2d'), G = '#245c47', INK = '#202923', MUTED = '#718078', RED = '#a64b41';
-  ctx.scale(scale, scale); ctx.fillStyle = '#f5f6f1'; ctx.fillRect(0, 0, W, canvas.height / scale); ctx.fillStyle = G; ctx.fillRect(0, 0, W, 14);
-  let y = 66;
-  const font = (size, bold) => ctx.font = (bold ? '700' : '400') + ' ' + size + 'px Arial';
-  const text = (t, x, yy, size = 18, color = INK, bold = false) => { font(size, bold); ctx.fillStyle = color; ctx.fillText(String(t), x, yy); };
-  const right = (t, x, yy, size, color, bold) => { ctx.textAlign = 'right'; text(t, x, yy, size, color, bold); ctx.textAlign = 'left'; };
-  const fit = (t, max, size, bold) => { font(size, bold); t = String(t); if (ctx.measureText(t).width <= max) return t; while (t && ctx.measureText(t + '…').width > max) t = t.slice(0, -1); return t + '…'; };
-  const wrap = (t, max, size, bold) => { font(size, bold); const out = []; let line = ''; for (const w of String(t).split(' ')) { const next = line ? line + ' ' + w : w; if (line && ctx.measureText(next).width > max) { out.push(line); line = w; } else line = next; } if (line) out.push(line); return out; };
-  const lines = (list, x, yy, size, color, bold) => { list.forEach((l, i) => text(l, x, yy + i * (size + 7), size, color, bold)); return list.length * (size + 7); };
-  const section = t => { breaks.push(y); y += 24; ctx.fillStyle = '#e4f1e9'; ctx.fillRect(pad, y, W - 2 * pad, 39); text(t, pad + 14, y + 26, 17, G, true); y += 52; };
-  const item = (title, meta, amount, sub = '') => {
-    const max = W - 2 * pad - 220, m = wrap(meta, max, 14), n = sub ? wrap(sub, max, 13, true) : [], h = Math.max(78, 51 + m.length * 21 + n.length * 20);
-    ctx.fillStyle = '#fff'; ctx.fillRect(pad, y, W - 2 * pad, h);
-    text(fit(title, max, 17, true), pad + 13, y + 27, 17, INK, true); right(amount, W - pad - 13, y + 31, 17, INK, true);
-    const used = lines(m, pad + 13, y + 51, 14, MUTED); lines(n, pad + 13, y + 52 + used, 13, G, true);
-    y += h + 10; breaks.push(y);
-  };
-  text('HOME LEDGER  /  HOUSEHOLD CLOSEOUT', pad, y, 15, G, true); y += 62;
-  text(monthName(month), pad, y, 43, INK, true); y += 34;
-  text(`MONTHLY EXPENSE REPORT  ·  Host: ${host}  ·  All amounts in USD`, pad, y, 15, MUTED); y += 48;
-  section('SETTLEMENT SUMMARY');
-  const list = members(), cardW = (W - 2 * pad - 14) / 2, cardH = 132;
-  list.forEach((p, i) => {
-    const x = pad + (i % 2) * (cardW + 14), top = y + Math.floor(i / 2) * (cardH + 12), b = c.balances[p];
-    ctx.fillStyle = b < 0 ? '#fff2ef' : '#fff'; ctx.strokeStyle = b < 0 ? '#efd6d1' : '#e3e9e1'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x, top, cardW, cardH, 14); ctx.fill(); ctx.stroke();
-    text(fit(p, cardW - 36, 17, true), x + 18, top + 30, 17, INK, true);
-    text(fit(b < 0 ? 'CREDIT CARRIED FORWARD' : b > 0 ? 'PAYS ' + host.toUpperCase() : 'NOTHING TO PAY', cardW - 36, 12, true), x + 18, top + 56, 12, b < 0 ? RED : MUTED, true);
-    text(fmt(Math.abs(b)), x + 18, top + 100, 29, b < 0 ? RED : G, true);
-  });
-  y += Math.ceil(list.length / 2) * (cardH + 12) + 20; breaks.push(y);
-  section('MONTHLY SHARED COSTS');
-  item('Recurring fixed bills', plural(s.fixed.length, 'bill'), fmt(c.fixedTotal));
-  item('Shared purchases paid by members', plural(s.spend.length, 'purchase') + ' · split equally, buyer credited', fmt(c.advanceTotal));
-  ctx.fillStyle = G; ctx.fillRect(pad, y, W - 2 * pad, 58); text('TOTAL HOUSEHOLD COSTS', pad + 16, y + 36, 16, '#fff', true); right(fmt(c.total), W - pad - 16, y + 38, 23, '#fff', true); y += 76; breaks.push(y);
-  const sum = wrap(`${fmt(c.fixedTotal)} fixed bills + ${fmt(c.advanceTotal)} shared purchases = ${fmt(c.total)} total ÷ ${c.count} = ${fmt(c.share)} per person.`, W - 2 * pad - 32, 16, true), sumH = 21 + sum.length * 23;
-  ctx.fillStyle = '#fff8e9'; ctx.fillRect(pad, y, W - 2 * pad, sumH); lines(sum, pad + 16, y + 27, 16, '#6e572f', true); y += sumH + 20; breaks.push(y);
-  section('1  ·  FIXED BILLS');
-  if (!s.fixed.length) item('No fixed bills entered', '', fmt(0)); else s.fixed.forEach(x => item(x.title || 'Untitled bill', `Split ${c.count} ways`, fmt(x.amount)));
-  section('2  ·  HOUSEHOLD PURCHASES');
-  if (!s.spend.length) item('No household purchases recorded', '', fmt(0)); else s.spend.forEach(x => item(x.reason || 'Household purchase', `${x.person} paid · each person’s share: ${fmt(money(x.amount) / c.count)}`, fmt(x.amount), x.person === host ? '' : x.person + ' receives credit for the amount paid'));
-  section('3  ·  PERSONAL TRANSACTIONS');
-  if (!s.transactions.length) item('No personal transactions recorded', '', fmt(0)); else s.transactions.forEach(x => x.hostOwes ? item(x.reason || 'Personal purchase', `${host} owes ${x.person} · taken off their amount due`, '− ' + fmt(x.amount)) : item(x.reason || 'Personal purchase', `${x.person} owes ${host} · added to their amount due`, fmt(x.amount)));
-  if (list.length) section('4  ·  MEMBER-BY-MEMBER CALCULATION');
-  list.forEach(p => {
-    const b = c.balances[p], tone = b < 0 ? RED : G, parts = breakdown(c, p);
-    const rows = parts.map(([label, n], i) => [label, (i < 2 ? '' : n < 0 ? '− ' : '+ ') + fmt(Math.abs(n))]);
-    const note = wrap('Calculation: ' + parts.map(([, n], i) => (i ? (n < 0 ? ' − ' : ' + ') : '') + fmt(Math.abs(n))).join('') + ' = ' + fmt(Math.abs(b)) + (b < 0 ? ' credit' : ' due to host'), W - pad * 2 - 36, 13, true);
-    const top = y, boxH = 37 + rows.length * 34 + note.length * 20;
-    breaks.push(top); ctx.fillStyle = tone; ctx.beginPath(); ctx.roundRect(pad, top, W - pad * 2, 43, 9); ctx.fill();
-    text(fit(p, 520, 17, true), pad + 15, top + 28, 17, '#fff', true); right(b < 0 ? 'CREDIT CARRIED FORWARD' : 'AMOUNT DUE TO HOST', W - pad - 16, top + 27, 13, '#fff', true);
-    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#e1e8e0'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(pad, top + 48, W - pad * 2, boxH, 9); ctx.fill(); ctx.stroke();
-    let ry = top + 77;
-    rows.forEach(r => { text(r[0], pad + 18, ry, 14, '#53635a'); right(r[1], W - pad - 18, ry, 14, INK); ctx.strokeStyle = '#edf0eb'; ctx.beginPath(); ctx.moveTo(pad + 18, ry + 11); ctx.lineTo(W - pad - 18, ry + 11); ctx.stroke(); ry += 34; });
-    lines(note, pad + 18, ry + 1, 13, tone, true); y = top + 48 + boxH + 16; breaks.push(y);
-  });
-  y += 12; text('Electricity bill: first page appended after the report.', pad, y, 13, MUTED); y += 45;
-  return {height: y, breaks};
+const TONES = [['#dcebe1', '#215a43'], ['#f6e7c8', '#73490a'], ['#d9e5ee', '#2c4a64'], ['#f3ddd4', '#7d3f2a']];
+const HOUSE = 'M3.5 11.5 12 4l8.5 7.5M6 9.8V20h12V9.8M10 20v-5.5h4V20';
+// What both reports say about one person.
+function standing(c, p) {
+  const n = c.balances[p];
+  return n < 0 ? {n, text: 'In credit, carries to next month', color: '#a2463c', tint: '#fbeeeb'} : {n, text: n > 0 ? `Pays ${db.host}` : 'Nothing to pay', color: '#215a43', tint: '#f2f7f3'};
 }
-function reportCanvas() {
-  const probe = document.createElement('canvas'); probe.width = probe.height = 1;
-  const height = Math.ceil(drawReport(probe, 1).height), scale = Math.min(2, 16000 / height), canvas = document.createElement('canvas');
-  canvas.width = Math.round(1080 * scale); canvas.height = Math.floor(height * scale);
-  canvas._pageBreaks = drawReport(canvas, scale).breaks.map(v => Math.round(v * scale));
-  return canvas;
+function reportTotals(c) {
+  const list = members();
+  return {list, collect: list.reduce((a, p) => a + Math.max(0, c.balances[p]), 0), credits: list.reduce((a, p) => a + Math.max(0, -c.balances[p]), 0)};
+}
+// The green backdrop shared by the image and the first PDF page.
+function paintBackdrop(x, W, H) {
+  const glow = (cx, cy, r, color) => { const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, color); g.addColorStop(1, color.slice(0, 7) + '00'); x.fillStyle = g; x.fillRect(0, 0, W, H); };
+  const base = x.createLinearGradient(0, 0, W * .3, H); base.addColorStop(0, '#1d5640'); base.addColorStop(1, '#2d7557');
+  x.fillStyle = base; x.fillRect(0, 0, W, H);
+  glow(W * .96, H * .16, W * .55, '#e9b95c5c'); glow(0, H, W * .6, '#58b68a8c');
+  drawHouse(x, W * .6, -W * .035, W * .5, '#ffffff1f', 1.1);
+}
+function drawHouse(x, left, top, size, color, width) {
+  x.save(); x.translate(left, top); x.scale(size / 24, size / 24); x.strokeStyle = color; x.lineWidth = width; x.lineCap = x.lineJoin = 'round'; x.stroke(new Path2D(HOUSE)); x.restore();
+}
+function glassPanel(x, left, top, w, h, r) {
+  const g = x.createLinearGradient(left, top, left + w, top + h); g.addColorStop(0, '#ffffff47'); g.addColorStop(1, '#ffffff21');
+  x.beginPath(); x.roundRect(left, top, w, h, r); x.fillStyle = g; x.fill(); x.strokeStyle = '#ffffff66'; x.lineWidth = 2; x.stroke();
+}
+const FONT = 'Roboto, "Segoe UI", "Noto Sans", Arial, sans-serif';
+function cutToFit(text, max, width) {
+  text = String(text).replace(/\s+/g, ' ');
+  if (width(text) <= max) return text;
+  const chars = [...text];
+  while (chars.length && width(chars.join('') + '…') > max) chars.pop();
+  return chars.join('').trimEnd() + '…';
 }
 
+/* The picture for the group chat: only who pays what, in large type. */
 function settlementSummaryCanvas() {
-  const c = calc(), list = members(), host = db.host, W = 1080, H = 640 + list.length * 168, pad = 60, scale = 2, canvas = document.createElement('canvas');
+  const c = calc(), {list, collect, credits} = reportTotals(c), W = 1080, pad = 56, row = 164, top = 560, H = top + list.length * row + 150, scale = 2, canvas = document.createElement('canvas');
   canvas.width = W * scale; canvas.height = H * scale;
   const x = canvas.getContext('2d'); x.scale(scale, scale);
-  const GREEN = '#215a43', RED = '#a2463c', MUTED = '#5d6a62';
-  const fit = (t, max, size, bold) => { x.font = `${bold ? '700' : '400'} ${size}px Roboto, Arial`; if (x.measureText(t).width <= max) return t; while (t && x.measureText(t + '…').width > max) t = t.slice(0, -1); return t + '…'; };
-  const txt = (v, xx, yy, size, color, bold = false, max = W - pad * 2) => { v = fit(String(v), max, size, bold); x.fillStyle = color; x.fillText(v, xx, yy); };
-  const box = (xx, yy, w, h, r, color) => { x.fillStyle = color; x.beginPath(); x.roundRect(xx, yy, w, h, r); x.fill(); };
-  const house = new Path2D('M3.5 11.5 12 4l8.5 7.5M6 9.8V20h12V9.8M10 20v-5.5h4V20');
-  const drawHouse = (xx, yy, size, color, width) => { x.save(); x.translate(xx, yy); x.scale(size / 24, size / 24); x.strokeStyle = color; x.lineWidth = width; x.lineCap = x.lineJoin = 'round'; x.stroke(house); x.restore(); };
-  x.fillStyle = '#f3f5ef'; x.fillRect(0, 0, W, H); x.fillStyle = GREEN; x.fillRect(0, 0, W, 400);
-  x.save(); x.beginPath(); x.rect(0, 0, W, 400); x.clip(); drawHouse(660, -30, 520, '#ffffff17', 1.1); x.restore();
-  drawHouse(pad - 6, 44, 56, '#f0c069', 2); txt('Home Ledger', pad + 64, 85, 32, '#fff', true);
-  txt(monthName(month), pad, 196, 74, '#fff', true); txt('Settlement  ·  Host: ' + host, pad, 248, 30, '#cfe4d6');
-  const collect = list.reduce((a, p) => a + Math.max(0, c.balances[p]), 0), credits = list.reduce((a, p) => a + Math.max(0, -c.balances[p]), 0);
-  box(pad, 306, W - pad * 2, 168, 26, '#fff');
-  const cell = (xx, title, value, color) => { txt(title, xx, 364, 26, MUTED, false, 280); txt(fmt(value), xx, 426, 46, color, true, 290); };
-  cell(pad + 34, 'To collect', collect, GREEN); cell(pad + 354, 'Each share', c.share, '#1c2922'); cell(pad + 674, 'Credits', credits, credits ? RED : '#1c2922');
-  list.forEach((p, i) => {
-    const top = 504 + i * 168, b = c.balances[p], tone = b < 0 ? RED : GREEN;
-    box(pad, top, W - pad * 2, 148, 26, b < 0 ? '#fbecea' : '#fff');
-    txt(p, pad + 34, top + 66, 38, '#1c2922', true, 560);
-    txt(b < 0 ? 'In credit, carries to next month' : b > 0 ? 'Pays ' + host : 'Nothing to pay', pad + 34, top + 108, 28, MUTED, false, 560);
-    x.textAlign = 'right'; txt(fmt(Math.abs(b)), W - pad - 34, top + 90, 48, tone, true, 320); x.textAlign = 'left';
+  const font = (size, bold) => x.font = `${bold ? 700 : 400} ${size}px ${FONT}`;
+  const txt = (v, left, base, size, color, {bold = false, max = W - pad * 2, align = 'left'} = {}) => { font(size, bold); v = cutToFit(v, max, t => x.measureText(t).width); x.textAlign = align; x.fillStyle = color; x.fillText(v, left, base); x.textAlign = 'left'; };
+  paintBackdrop(x, W, H);
+  drawHouse(x, pad - 4, 48, 54, '#f5cb7d', 2); txt('Home Ledger', pad + 64, 87, 32, '#fff', {bold: true});
+  txt(monthName(month), pad, 204, 76, '#fff', {bold: true}); txt('Who pays what this month', pad, 256, 32, '#dcebe1');
+  glassPanel(x, pad, 306, W - pad * 2, 200, 36);
+  [['To collect', collect], ['Each share', c.share], ['Shared costs', c.total]].forEach(([label, value], i) => {
+    const left = pad + 38 + i * 316;
+    if (i) { x.fillStyle = '#ffffff47'; x.fillRect(left - 22, 350, 2, 112); }
+    txt(label, left, 380, 28, '#e6f2ea', {max: 270}); txt(fmt(value), left, 450, 50, '#fff', {bold: true, max: 276});
   });
-  const foot = 504 + list.length * 168;
-  txt(`Shared costs ${fmt(c.total)}`, pad, foot + 46, 28, '#1c2922', true);
-  txt('Every bill and purchase is listed in the PDF report.', pad, foot + 86, 26, MUTED);
+  list.forEach((p, i) => {
+    const y = top + i * row, s = standing(c, p), [bg, fg] = TONES[toneOf(p)];
+    x.save(); x.shadowColor = '#0f241a40'; x.shadowBlur = 30; x.shadowOffsetY = 10; x.fillStyle = s.n < 0 ? '#fdf3f1f5' : '#fffffff2'; x.beginPath(); x.roundRect(pad, y, W - pad * 2, row - 20, 34); x.fill(); x.restore();
+    x.fillStyle = bg; x.beginPath(); x.roundRect(pad + 28, y + 28, 88, 88, 28); x.fill(); txt(initials(p), pad + 72, y + 84, 34, fg, {bold: true, align: 'center'});
+    txt(p, pad + 144, y + 68, 40, '#18251e', {bold: true, max: 470}); txt(s.text, pad + 144, y + 108, 28, '#4f5c54', {max: 490});
+    txt(fmt(Math.abs(s.n)), W - pad - 34, y + 90, 50, s.color, {bold: true, align: 'right', max: 320});
+  });
+  const foot = top + list.length * row + 46;
+  txt(credits ? `Credits carried to next month: ${fmt(credits)}` : `Split equally between ${c.count}`, pad + 4, foot, 30, '#fff', {bold: true}); txt('Every bill and purchase is listed in the PDF.', pad + 4, foot + 46, 28, '#dcebe1');
   return canvas;
 }
 
@@ -688,21 +758,111 @@ async function toBlob(canvas, type, quality) {
   if (!data || !head.includes(type)) throw new Error('The report could not be created. Please try again.');
   return new Blob([Uint8Array.from(atob(data), ch => ch.charCodeAt(0))], {type});
 }
-// Paginated A4 PDF for readable phone viewing and WhatsApp sharing.
+
+/* The full report: an A4 document with real text, then the first page of the electricity bill. */
 async function makePdf() {
   if (!window.PDFLib) throw new Error('PDF tools did not load. Please reopen the app.');
-  const canvas = reportCanvas(), pageW = 595, pageH = 842, maxH = Math.floor(canvas.width * pageH / pageW), breaks = canvas._pageBreaks.filter(v => v > 0 && v < canvas.height).sort((a, b) => a - b);
-  const pdf = await PDFLib.PDFDocument.create();
-  for (let start = 0, end; start < canvas.height; start = end) {
-    end = Math.min(canvas.height, start + maxH);
-    if (end < canvas.height) end = breaks.filter(v => v > start + maxH * .64 && v <= end).at(-1) ?? breaks.filter(v => v > start && v <= end).at(-1) ?? end;
-    const slice = document.createElement('canvas'); slice.width = canvas.width; slice.height = end - start;
-    slice.getContext('2d').drawImage(canvas, 0, start, canvas.width, end - start, 0, 0, canvas.width, end - start);
-    const img = await pdf.embedJpg(await (await toBlob(slice, 'image/jpeg', .92)).arrayBuffer()), h = pageW * (end - start) / canvas.width;
-    pdf.addPage([pageW, pageH]).drawImage(img, {x: 0, y: pageH - h, width: pageW, height: h});
+  const {PDFDocument, StandardFonts, rgb} = PDFLib, pdf = await PDFDocument.create();
+  const fonts = [await pdf.embedFont(StandardFonts.Helvetica), await pdf.embedFont(StandardFonts.HelveticaBold)];
+  const W = 595, H = 842, M = 40, IN = W - M * 2, INK = '#18251e', MUTED = '#4f5c54', GREEN = '#215a43', RED = '#a2463c', LINE = '#dde5dd', SOFT = '#f2f7f3';
+  const c = calc(), s = state(), host = db.host, {list, collect, credits} = reportTotals(c), pages = [], pictures = [], ruler = document.createElement('canvas').getContext('2d');
+  const hex = v => rgb(...[1, 3, 5].map(i => parseInt(v.slice(i, i + 2), 16) / 255));
+  let page, y;
+  // The built-in PDF fonts only cover Latin letters. Anything else (Bangla, emoji) is drawn as a small sharp picture.
+  const plain = t => String(t).replace(/−/g, '–'), latin = t => { try { fonts[0].encodeText(t); return true; } catch { return false; } };
+  const width = (t, size, bold) => { if (latin(t)) return fonts[+bold].widthOfTextAtSize(t, size); ruler.font = `${bold ? 700 : 400} ${size}px ${FONT}`; return ruler.measureText(t).width; };
+  const text = (t, x, top, size, color = INK, {bold = false, align = 'left', max = IN} = {}) => {
+    t = cutToFit(plain(t), max, v => width(v, size, bold));
+    if (!t) return;
+    const w = width(t, size, bold), left = align === 'right' ? x - w : align === 'center' ? x - w / 2 : x;
+    if (latin(t)) { page.drawText(t, {x: left, y: H - top, size, font: fonts[+bold], color: hex(color)}); return; }
+    const k = 5, pic = document.createElement('canvas'), g = pic.getContext('2d'); pic.width = Math.ceil((w + 4) * k); pic.height = Math.ceil(size * 1.9 * k);
+    g.scale(k, k); g.font = `${bold ? 700 : 400} ${size}px ${FONT}`; g.fillStyle = color; g.fillText(t, 2, size * 1.3);
+    pictures.push({page, pic, x: left - 2, y: H - top - size * .6, width: pic.width / k, height: pic.height / k});
+  };
+  const box = (x, top, w, h, r, color) => { r = Math.min(r, w / 2, h / 2); page.drawSvgPath(`M${r} 0H${w - r}Q${w} 0 ${w} ${r}V${h - r}Q${w} ${h} ${w - r} ${h}H${r}Q0 ${h} 0 ${h - r}V${r}Q0 0 ${r} 0Z`, {x, y: H - top, color: hex(color)}); };
+  const rule = (top, x = M, w = IN) => page.drawRectangle({x, y: H - top, width: w, height: .7, color: hex(LINE)});
+  const badge = (p, x, top, size) => { const [bg, fg] = TONES[toneOf(p)]; box(x, top, size, size, size * .32, bg); text(initials(p), x + size / 2, top + size * .64, size * .38, fg, {bold: true, align: 'center'}); };
+  const addPage = () => {
+    page = pdf.addPage([W, H]); pages.push(page); y = 84;
+    if (pages.length > 1) { text('Home Ledger', M, 46, 10, GREEN, {bold: true}); text(monthName(month), W - M, 46, 10, MUTED, {align: 'right'}); rule(58); }
+  };
+  const need = h => { if (y + h > H - 62) { addPage(); return true; } return false; };
+  const heading = (title, note, room = 60) => { need(44 + room); text(title, M, y + 14, 16, INK, {bold: true}); if (note) text(note, M, y + 30, 10, MUTED); y += note ? 42 : 26; };
+
+  // First page: the headline numbers
+  addPage();
+  const art = document.createElement('canvas'); art.width = 1785; art.height = 786; { const g = art.getContext('2d'); g.scale(3, 3); paintBackdrop(g, W, 262); glassPanel(g, M, 164, IN, 70, 16); }
+  page.drawImage(await pdf.embedJpg(await (await toBlob(art, 'image/jpeg', .93)).arrayBuffer()), {x: 0, y: H - 262, width: W, height: 262});
+  text('Home Ledger', M, 52, 12, '#f5cb7d', {bold: true}); text(monthName(month), M, 98, 36, '#ffffff', {bold: true}); text(`Household report, hosted by ${host}`, M, 120, 12, '#dcebe1');
+  [['To collect', collect], ['Each share', c.share], ['Shared costs', c.total], ['Credits', credits]].forEach(([label, value], i) => {
+    const left = M + 18 + i * 127;
+    if (i) page.drawRectangle({x: left - 11, y: H - 220, width: .8, height: 42, color: rgb(1, 1, 1), opacity: .3});
+    text(label, left, 190, 10, '#e6f2ea', {max: 108}); text(fmt(value), left, 213, 18, '#ffffff', {bold: true, max: 110});
+  });
+  y = 290;
+
+  heading('Who pays what', 'After everyone’s purchases, personal entries and last month’s credits.');
+  list.forEach(p => {
+    need(50); const st = standing(c, p);
+    box(M, y, IN, 44, 13, st.tint); badge(p, M + 10, y + 8, 28);
+    text(p, M + 50, y + 20, 12, INK, {bold: true, max: 280}); text(st.text, M + 50, y + 34, 9.5, MUTED, {max: 280}); text(fmt(Math.abs(st.n)), W - M - 14, y + 28, 16, st.color, {bold: true, align: 'right', max: 150});
+    y += 50;
+  });
+  if (!list.length) { text('No roommates this month.', M, y + 12, 11, MUTED); y += 24; }
+  const left = Object.keys(c.carry).filter(p => !c.people.includes(p));
+  left.forEach(p => { need(20); text(`${p} has left and is owed ${fmt(Math.abs(c.carry[p]))}.`, M, y + 10, 10.5, RED, {bold: true}); y += 20; });
+  y += 18;
+
+  heading('Where the money went', '', 84);
+  if (c.total) {
+    const gap = c.fixedTotal && c.advanceTotal ? 3 : 0, a = (IN - gap) * c.fixedTotal / c.total;
+    if (c.fixedTotal) box(M, y, Math.max(6, a), 14, 5, '#2d7557');
+    if (c.advanceTotal) box(M + a + gap, y, Math.max(6, IN - a - gap), 14, 5, '#dfa94f');
+  } else box(M, y, IN, 14, 5, LINE);
+  [['#2d7557', 'Monthly bills', c.fixedTotal, M], ['#dfa94f', 'Shared purchases', c.advanceTotal, M + IN / 2]].forEach(([color, label, value, x]) => {
+    box(x, y + 27, 9, 9, 3, color); text(label, x + 16, y + 35, 10.5, MUTED); text(fmt(value), x + 120, y + 35, 10.5, INK, {bold: true, max: 110});
+  });
+  text(`${fmt(c.total)} split ${c.count === 1 ? 'by 1 person' : `between ${c.count} people`} is ${fmt(c.share)} each.`, M, y + 58, 10.5, INK); y += 86;
+
+  // Tables: name on the left, who in the middle, amount on the right
+  const table = (title, note, middle, rows, total, empty) => {
+    const head = () => { box(M, y, IN, 22, 7, SOFT); text('Item', M + 12, y + 14.5, 9, GREEN, {bold: true}); text(middle, M + 246, y + 14.5, 9, GREEN, {bold: true}); text('Amount', W - M - 12, y + 14.5, 9, GREEN, {bold: true, align: 'right'}); y += 22; };
+    heading(title, note);
+    if (!rows.length) { text(empty, M, y + 8, 10.5, MUTED); y += 34; return; }
+    head();
+    rows.forEach(([name, who, amount, color = INK]) => {
+      if (need(27)) head();
+      text(name, M + 12, y + 17, 10.5, INK, {max: 224}); text(who, M + 246, y + 17, 10, MUTED, {max: 176}); text(amount, W - M - 12, y + 17, 10.5, color, {bold: true, align: 'right', max: 84}); y += 26; rule(y);
+    });
+    if (total) { need(28); text(total[0], M + 12, y + 18, 10.5, INK, {bold: true}); text(total[1], W - M - 12, y + 18, 12, GREEN, {bold: true, align: 'right'}); y += 26; }
+    y += 24;
+  };
+  table('Monthly bills', '', 'Each person', s.fixed.map(x => [x.title || 'Untitled bill', fmt(money(x.amount) / c.count), fmt(x.amount)]), ['Total bills', fmt(c.fixedTotal)], 'No bills this month.');
+  table('Shared purchases', 'Split equally. Whoever paid gets the full amount taken off what they owe.', 'Paid by', s.spend.map(x => [x.reason || 'Household purchase', x.person, fmt(x.amount)]), ['Total purchases', fmt(c.advanceTotal)], 'Nothing bought for the household this month.');
+  table('Personal entries', `Between ${host} and one person. Not part of the shared costs.`, 'Who owes', s.transactions.map(x => [x.reason || 'Personal', x.hostOwes ? `${host} owes ${x.person}` : `${x.person} owes ${host}`, (x.hostOwes ? '−' : '') + fmt(x.amount), x.hostOwes ? RED : INK]), null, 'No personal entries this month.');
+
+  // One card per person, two across
+  const cardW = (IN - 14) / 2, everyone = [...list, host], parts = everyone.map(p => breakdown(c, p)), heightOf = n => 82 + n * 17;
+  heading('How each amount adds up', '', heightOf(parts[0].length));
+  for (let i = 0; i < everyone.length; i += 2) {
+    const h = Math.max(...parts.slice(i, i + 2).map(r => heightOf(r.length)));
+    need(h + 12);
+    everyone.slice(i, i + 2).forEach((p, j) => {
+      const x = M + j * (cardW + 14), st = p === host ? {n: c.balances[p], text: 'Own share', color: INK, tint: SOFT} : standing(c, p), right = x + cardW - 14;
+      box(x, y, cardW, h, 14, st.tint); badge(p, x + 12, y + 11, 24); text(p, x + 44, y + 27, 12, INK, {bold: true, max: cardW - 60});
+      parts[i + j].forEach(([label, n], k) => { const line = y + 54 + k * 17; text(label, x + 14, line, 9.5, MUTED, {max: 150}); text((k > 1 ? (n < 0 ? '− ' : '+ ') : '') + fmt(Math.abs(n)), right, line, 9.5, INK, {align: 'right', max: 76}); });
+      rule(y + h - 30, x + 14, cardW - 28);
+      text(st.n < 0 ? 'In credit' : st.text, x + 14, y + h - 12, 10, st.color, {bold: true, max: 140}); text(fmt(Math.abs(st.n)), right, y + h - 11, 13, st.color, {bold: true, align: 'right', max: 90});
+    });
+    y += h + 12;
   }
-  const bill = await PDFLib.PDFDocument.load(billFile, {parseSpeed: Infinity}), [first] = await pdf.copyPages(bill, [0]);
+
+  pages.forEach((p, i) => { page = p; text(i === pages.length - 1 ? 'The electricity bill follows on the next page.' : 'Home Ledger', M, H - 28, 9, MUTED); text(`Page ${i + 1} of ${pages.length}`, W - M, H - 28, 9, MUTED, {align: 'right'}); });
+  for (const p of pictures) p.page.drawImage(await pdf.embedPng(await (await toBlob(p.pic, 'image/png')).arrayBuffer()), {x: p.x, y: p.y, width: p.width, height: p.height});
+  const bill = await PDFDocument.load(billFile, {parseSpeed: Infinity}), [first] = await pdf.copyPages(bill, [0]);
   pdf.addPage(first);
+  pdf.setTitle(`Household report, ${monthName(month)}`); pdf.setCreator('Home Ledger');
   return {name: `household-report-${month}.pdf`, blob: new Blob([await pdf.save({objectsPerTick: Infinity})], {type: 'application/pdf'})};
 }
 async function makePng() { return {name: `household-settlement-${month}.png`, blob: await toBlob(settlementSummaryCanvas(), 'image/png')}; }
@@ -767,7 +927,7 @@ if (window.AndroidUpdates) {
   if (note) {
     showUpdateScreen(true, 'Updated', note);
     setTimeout(() => $('#updateScreen').classList.add('leave'), 2600);
-    setTimeout(() => $('#updateScreen').className = 'update-screen', 3200);
+    setTimeout(() => $('#updateScreen').className = 'update-screen', 3180);
   }
 }
 </script></body></html>
