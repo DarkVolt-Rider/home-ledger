@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ledger-version" content="202612171136">
-<meta name="ledger-note" content="New 3D look, and bills stay saved with each month.">
+<meta name="ledger-version" content="202612171155">
+<meta name="ledger-note" content="Month by month chart, and bill due days.">
 <title>Home Ledger</title>
 <script src="pdf-lib.min.js"></script>
 <style>
@@ -268,6 +268,30 @@ h1{font-size:30px;font-weight:800}h2{font-weight:750}
 .ring .count:empty{display:none}.ring .count small{font-size:14px;opacity:.65}
 .ring .count.all{color:#4a2f04;background:linear-gradient(#ffebbb,#f5bb50);box-shadow:0 3px 0 #b36d14,0 7px 12px #10291e4d}
 
+/* Month by month */
+.trend{padding:0 16px 16px}
+.trend .read{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.trend .read b{font-size:24px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.trend .bars{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;height:150px;margin-top:12px;border-bottom:1.5px solid #1c332833}
+.trend .bars button{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;border-radius:12px 12px 0 0;transition:background .25s}
+.trend .bars button[aria-pressed=true]{background:#215a4314}
+.trend .bars i{display:block;width:min(24px,62%);transform-origin:bottom;transition:height .6s var(--ease)}
+.trend .bars .p{background:#c98a1f;border-radius:4px 4px 0 0}.trend .bars .b{background:#2f8a63}.trend .bars .b.top{border-radius:4px 4px 0 0}
+.trend .months{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin-top:6px;text-align:center;font-size:13px;color:var(--muted)}
+.trend .months [data-now]{color:var(--ink);font-weight:700}
+.trend .key{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:14px;color:var(--muted)}
+.trend .key span{display:flex;align-items:center;gap:7px}.trend .key i{width:11px;height:11px;border-radius:4px}.trend .key b{color:var(--ink);font-variant-numeric:tabular-nums}
+/* More tab */
+.switch{display:flex;align-items:center;gap:12px;min-height:66px;padding:10px 16px;border-top:1px solid var(--line);cursor:pointer}
+.switch .text{flex:1;min-width:0}.switch b{display:block;font-weight:600}.switch small{display:block}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch i{position:relative;width:54px;height:32px;flex:none;border-radius:99px;background:#c3d2c8;box-shadow:inset 0 2px 4px #1c332833;transition:background .25s}
+.switch i::after{content:"";position:absolute;left:4px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 0 #9db3a5,0 3px 6px #1c33284d;transition:transform .4s var(--pop)}
+.switch input:checked+i{background:linear-gradient(165deg,#3a9a73,#1f5f47)}.switch input:checked+i::after{transform:translateX(22px);box-shadow:0 2px 0 #103c2b,0 3px 6px #1c33284d}
+.switch input:focus-visible+i{outline:3px solid #d49a3ea8;outline-offset:2px}
+.card-text{padding:0 16px 14px;color:var(--muted);font-size:15px}
+.card .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 20px}
+
 /* Wide screens: tabs move to the side */
 @media(min-width:860px){
 :root{--foot:0px}
@@ -300,6 +324,7 @@ main{padding-bottom:40px}
 <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14"/></symbol>
 <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h4"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path pathLength="1" d="m5.500 12.500 4.300 4.300 8.700-9.300"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M16 4.500v5M8 14.500v5"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/></symbol>
 <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M4.500 10.300a11 11 0 0 1 15 0M7.600 13.600a6.500 6.500 0 0 1 8.800 0M12 17.500h.01"/></symbol>
 <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3 5.500 13.500H12L11 21l7.500-10.500H12z"/></symbol>
 <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.500s6 6.300 6 10.500a6 6 0 0 1-12 0c0-4.200 6-10.500 6-10.500z"/></symbol>
@@ -323,6 +348,7 @@ main{padding-bottom:40px}
     <button class="card next" id="nextStep"><span class="next-icon"><svg class="icon" aria-hidden="true"><use id="nextIcon"/></svg></span><span class="text"><b id="nextTitle"></b><small id="nextNote"></small></span><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button>
     <div class="card"><div class="card-head"><div><h2>Settlement</h2><small>Tap a name for details, tick when paid</small></div></div><div id="settlements"></div></div>
     <div class="card" id="carryCard"><div class="card-head"><div><h2>Credits</h2><small>Money owed to a roommate</small></div></div><div id="carryRows"></div></div>
+    <div class="card"><div class="card-head"><div><h2>Month by month</h2><small>Tap a bar to see that month</small></div></div><div class="trend" id="trend"></div></div>
   </div>
 </section>
 
@@ -341,10 +367,14 @@ main{padding-bottom:40px}
   <div class="preview" id="preview" role="img" aria-label="Preview of the settlement image"></div>
 </div></section>
 
-<section class="view" id="view-people" aria-label="People" hidden><div class="page">
-  <div class="title"><h1>People</h1><p class="lead" id="peopleDesc"></p></div>
-  <div class="card"><div class="card-head"><div><h2>Household</h2><small>Tap a name to change or remove it</small></div><button class="btn small" id="addPerson"><svg class="icon"><use href="#i-plus"/></svg>Add</button></div><div id="members"></div></div>
-  <p class="note">Everything is saved on this device automatically.</p>
+<section class="view" id="view-people" aria-label="More" hidden><div class="page">
+  <div class="title"><h1>More</h1><p class="lead" id="peopleDesc"></p></div>
+  <div class="card"><div class="card-head"><div><h2>People</h2><small>Tap a name to change or remove it</small></div><button class="btn small" id="addPerson"><svg class="icon"><use href="#i-plus"/></svg>Add</button></div><div id="members"></div></div>
+  <div class="card" id="reminderCard" hidden><div class="card-head"><div><h2>Reminders</h2><small>Sent at 9 in the morning</small></div></div>
+    <label class="switch"><span class="text"><b>Bills that are due</b><small>The day before, for bills with a due day</small></span><input type="checkbox" role="switch" id="dueSwitch"><i></i></label>
+    <label class="switch"><span class="text"><b>People who haven’t paid</b><small>On the 1st, 4th and 7th, until everyone is ticked</small></span><input type="checkbox" role="switch" id="unpaidSwitch"><i></i></label></div>
+  <div class="card" id="backupCard"><div class="card-head"><div><h2>Backup</h2></div></div><p class="card-text" id="backupNote"></p><div class="pair"><button class="btn main" id="backupNow">Back up now</button><button class="btn" id="restoreNow">Restore</button></div><input class="sr" type="file" id="restoreFile" accept=".json,application/json" tabindex="-1"></div>
+  <div class="card" id="newAppCard" hidden><div class="card-head"><div><h2>More with the new app</h2></div></div><p class="card-text">Backup, reminders and the home screen widget need Home Ledger 1.3 or newer. Install it over this one. Don’t uninstall, or your ledger is erased.</p></div>
 </div></section>
 </main>
 
@@ -353,7 +383,7 @@ main{padding-bottom:40px}
   <button data-tab="spending"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Spending</button>
   <button id="quickAdd"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="plus-text">Add expense</span></button>
   <button data-tab="report"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg>Report</button>
-  <button data-tab="people"><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg>People</button>
+  <button data-tab="people"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg>More</button>
 </div></nav>
 
 <dialog class="sheet" id="sheet" aria-labelledby="sheetTitle"><form id="sheetForm" novalidate autocomplete="off">
@@ -422,7 +452,7 @@ function upgrade(d) {
 }
 
 // A new month keeps the bill names. The amount starts empty unless the bill is marked as the same every month.
-const nextBill = x => x.repeat ? {title: x.title, amount: money(x.amount), repeat: true} : {title: x.title, amount: 0};
+const nextBill = x => ({title: x.title, amount: x.repeat ? money(x.amount) : 0, ...(x.repeat && {repeat: true}), ...(x.due && {due: x.due})});
 function blank(m) {
   const keys = Object.keys(db.months).sort(), prev = keys.filter(k => k < m).at(-1), later = keys.some(k => k > m);
   return {people: [...(prev && later ? db.months[prev].people : db.people)], fixed: db.template.map(nextBill), spend: [], transactions: []};
@@ -433,7 +463,7 @@ function state() {
   return draft.data;
 }
 function store() {
-  try { localStorage.setItem(STORE, JSON.stringify(db)); }
+  try { localStorage.setItem(STORE, JSON.stringify(db)); syncPhone(); }
   catch { toast('Could not save. The storage on this device may be full.'); }
 }
 function commit() { db.months[month] = state(); draft = null; store(); }
@@ -581,6 +611,7 @@ const RING = ['#8fe0b5', '#f5cb7d', '#a9cfee', '#f3b199', '#cdb9f0', '#86d9d2'];
 const BILLS = [[/wi-?fi|internet|broadband/i, 'wifi', 2], [/electri|power|energy|current/i, 'bolt', 1], [/water/i, 'drop', 5], [/gas|heat/i, 'flame', 3], [/rent|mortgage|house/i, 'home', 0]];
 const billIcon = title => { const [, icon, tone] = BILLS.find(([re]) => re.test(title)) || [0, 'list', 4]; return `<span class="avatar t${tone}" aria-hidden="true"><svg class="icon"><use href="#i-${icon}"/></svg></span>`; };
 const avatar = name => `<span class="avatar t${toneOf(name)}" aria-hidden="true">${esc(initials(name))}</span>`;
+const ordinal = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
 const signed = n => (n < 0 ? '−' : '') + fmt(Math.abs(n));
 
 // One arc per person who still pays. Arcs stay in place between renders, so they glide to their new size.
@@ -648,7 +679,7 @@ function renderSpending() {
       return `<button class="line" data-edit="${kind}" data-i="${i}">${kind === 'fixed' ? billIcon(x.title) : avatar(x.person)}<span class="text"><b>${esc(title)}</b>${note ? `<small>${esc(note)}</small>` : ''}</span><span class="money ${tone}">${amount}</span></button>`;
     }).join('') || `<p class="empty">${empty}</p>`;
   };
-  list('#fixedRows', 'fixed', x => [x.title || 'Untitled bill', x.repeat ? 'Same every month' : '', money(x.amount) ? fmt(x.amount) : 'Add amount', money(x.amount) ? '' : 'todo'], 'No bills yet. Add rent, WiFi or electricity.');
+  list('#fixedRows', 'fixed', x => [x.title || 'Untitled bill', [x.due && `Due on the ${ordinal(x.due)}`, x.repeat && 'Same every month'].filter(Boolean).join(' · '), money(x.amount) ? fmt(x.amount) : 'Add amount', money(x.amount) ? '' : 'todo'], 'No bills yet. Add rent, WiFi or electricity.');
   list('#spendRows', 'spend', x => [x.reason || 'Household purchase', `${x.person} paid`, fmt(x.amount)], 'Nothing bought for the household yet.');
   list('#transactionRows', 'transactions', x => [x.reason || 'Personal', x.hostOwes ? `You owe ${x.person}` : `${x.person} owes you`, (x.hostOwes ? '−' : '') + fmt(x.amount), x.hostOwes ? 'credit' : 'owe'], 'Nothing between you and a roommate.');
 }
@@ -663,7 +694,7 @@ function renderReport() {
 function render() {
   $('#monthInput').value = month;
   $('#monthHeading').textContent = new Date(month + '-02T12:00:00').toLocaleDateString('en-US', {month: 'short', year: 'numeric'});
-  renderHome(); renderSpending(); renderPeople(); renderReport();
+  renderHome(); renderTrend(); renderSpending(); renderPeople(); renderExtras(); renderReport();
 }
 const ORDER = ['home', 'spending', 'report', 'people'];
 function show(name) {
@@ -812,7 +843,7 @@ const choice = (label, name, options, value, two) => `<fieldset><legend>${label}
 const names = list => list.map(p => [p, p]);
 
 const KINDS = {
-  fixed: {title: 'bill', body: x => amountField(x.amount) + textField('Bill name', 'title', x.title, 'WiFi') + choice('Next month', 'repeat', [['', 'Start at $0'], ['1', 'Same amount']], x.repeat ? '1' : '', true), start: () => ({title: '', amount: 0})},
+  fixed: {title: 'bill', body: x => amountField(x.amount) + textField('Bill name', 'title', x.title, 'WiFi') + `<label class="field"><span>Due day of the month (optional)</span><input name="due" type="number" inputmode="numeric" min="1" max="31" placeholder="15" value="${x.due || ''}" enterkeyhint="done"></label>` + choice('Next month', 'repeat', [['', 'Start at $0'], ['1', 'Same amount']], x.repeat ? '1' : '', true), start: () => ({title: '', amount: 0})},
   spend: {title: 'purchase', body: x => amountField(x.amount) + textField('What was bought?', 'reason', x.reason, 'Dish rack') + choice('Who paid?', 'person', names(state().people), x.person), start: () => ({person: db.host, reason: '', amount: 0})},
   transactions: {title: 'personal entry', body: x => amountField(x.amount) + choice('Who owes?', 'direction', [['them', 'They owe me'], ['me', 'I owe them']], x.hostOwes ? 'me' : 'them', true) + choice('Roommate', 'person', names(members()), x.person) + textField('What for?', 'reason', x.reason, 'Dinner'), start: () => ({person: members()[0], reason: '', amount: 0})}
 };
@@ -827,10 +858,11 @@ function entryForm(kind, i, {typed, chain} = {}) {
     save(v) {
       const amount = money(v.amount);
       if (kind === 'fixed' && !clean(v.title)) return 'Give this bill a name.';
+      if (kind === 'fixed' && v.due && !(Number.isInteger(+v.due) && v.due >= 1 && v.due <= 31)) return 'The due day is a number from 1 to 31.';
       if ((kind !== 'fixed' || chain) && !amount) return 'Enter an amount.';
       const before = JSON.stringify(db), was = month;
       x.amount = amount;
-      if (kind === 'fixed') { x.title = clean(v.title); if (v.repeat) x.repeat = true; else delete x.repeat; }
+      if (kind === 'fixed') { x.title = clean(v.title); if (v.due) x.due = +v.due; else delete x.due; if (v.repeat) x.repeat = true; else delete x.repeat; }
       else { x.person = v.person; x.reason = clean(v.reason); }
       if (kind === 'transactions') x.hostOwes = v.direction === 'me';
       if (isNew) rows.push(x);
@@ -851,12 +883,12 @@ function entryForm(kind, i, {typed, chain} = {}) {
 }
 function restore(before, was) { db = JSON.parse(before); draft = null; month = was; store(); render(); }
 function openEntry(kind, i, chain) {
-  if (kind === 'transactions' && !members().length) { toast('Add a roommate on the People tab first.'); return; }
+  if (kind === 'transactions' && !members().length) { toast('Add a roommate on the More tab first.'); return; }
   openSheet(entryForm(kind, i, {chain}));
 }
 $('#sheetKinds').onchange = e => {
   const all = [...document.querySelectorAll('#sheetKinds input')], old = +$('#sheetKinds').style.getPropertyValue('--at'), now = all.indexOf(e.target);
-  if (e.target.value === 'transactions' && !members().length) { all[old].checked = true; $('#sheetProblem').textContent = 'Add a roommate on the People tab first.'; return; }
+  if (e.target.value === 'transactions' && !members().length) { all[old].checked = true; $('#sheetProblem').textContent = 'Add a roommate on the More tab first.'; return; }
   swapSheet(entryForm(e.target.value, undefined, {typed: Object.fromEntries(new FormData($('#sheetForm')))}), Math.sign(now - old));
 };
 $('#quickAdd').onclick = () => openEntry('spend');
@@ -913,6 +945,7 @@ $('#addPerson').onclick = () => openPerson();
 /* ---------- Month ---------- */
 function goTo(m) {
   const step = m > month ? 1 : -1;
+  picked = null;
   month = m; draft = null; loadBill(); hideToast();
   if (month === thisMonth()) commit();
   render();
@@ -935,8 +968,10 @@ const billCache = {};
 function openBills() {
   return billDb ||= new Promise((ok, no) => {
     const q = indexedDB.open('home-ledger-files', 1);
+    // Never let stuck storage hold up a report.
+    setTimeout(() => { if (q.readyState !== 'done') { billDb = null; no(new Error('The saved bills could not be opened.')); } }, 4000);
     q.onupgradeneeded = () => q.result.createObjectStore('bills');
-    q.onsuccess = () => ok(q.result);
+    q.onsuccess = () => { q.result.onversionchange = () => { q.result.close(); billDb = null; }; ok(q.result); };
     q.onerror = () => { billDb = null; no(q.error); };
   });
 }
@@ -1228,11 +1263,156 @@ window.ledgerAppUpdate = allowed => {
   updateBar(allowed ? 'A new app version is ready' : 'Let Home Ledger update itself', allowed ? 'Install' : 'Allow', () => { $('#updateBar').classList.remove('show'); AndroidUpdates.installApp(); });
 };
 
+/* ---------- Extras: trends, backup, reminders, widget ---------- */
+// Present only in versions of the phone app that have reminders, the widget and backups.
+const phone = window.AndroidExtras || null, inApp = !!window.AndroidUpdates;
+const settings = () => db.settings ||= {due: false, unpaid: false};
+// Looks at another month without moving the screen to it.
+function at(m, fn) {
+  const was = [month, draft];
+  month = m; draft = null;
+  try { return fn(); } finally { [month, draft] = was; }
+}
+function collected(m) {
+  return at(m, () => {
+    const c = calc(), payers = members().filter(p => c.balances[p] > 0), waiting = payers.filter(p => payment(c, p).left);
+    const total = payers.reduce((a, p) => a + c.balances[p], 0), left = payers.reduce((a, p) => a + payment(c, p).left, 0);
+    return {total: cents(total), left: cents(left), payers, waiting, bills: c.fixedTotal, purchases: c.advanceTotal};
+  });
+}
+const addMonths = (m, n) => { const d = new Date(m + '-02T12:00:00'); d.setMonth(d.getMonth() + n); return monthKey(d); };
+
+let picked = null;
+function renderTrend() {
+  const all = Object.keys(db.months).sort().map(m => ({m, ...collected(m)})).filter(x => x.bills + x.purchases > 0).slice(-6);
+  if (all.length < 2) {
+    $('#trend').innerHTML = '<p class="card-text" style="padding:0">Once two months have spending, you can compare them here.</p>';
+    return;
+  }
+  const now = all.find(x => x.m === picked) || all.find(x => x.m === month) || all.at(-1), top = Math.max(...all.map(x => x.bills + x.purchases)), sum = x => x.bills + x.purchases;
+  const before = all[all.indexOf(now) - 1], change = before ? cents(sum(now) - sum(before)) : 0;
+  const short = m => new Date(m + '-02T12:00:00').toLocaleDateString('en-US', {month: 'short'});
+  $('#trend').innerHTML = `<div class="read" aria-live="polite"><b>${fmt(sum(now))}</b><small>${!before ? monthName(now.m) : !change ? `Same as ${short(before.m)}` : `${fmt(Math.abs(change))} ${change > 0 ? 'more' : 'less'} than ${short(before.m)}`}</small></div>
+    <div class="bars">${all.map(x => { const h = n => Math.max(n ? 3 : 0, n / top * 132); return `<button data-trend="${x.m}" aria-pressed="${x === now}" aria-label="${monthName(x.m)}: ${fmt(sum(x))}. Bills ${fmt(x.bills)}, purchases ${fmt(x.purchases)}">${x.purchases ? `<i class="p" style="height:${h(x.purchases)}px"></i>` : ''}${x.bills ? `<i class="b${x.purchases ? '' : ' top'}" style="height:${h(x.bills)}px"></i>` : ''}</button>`; }).join('')}</div>
+    <div class="months" aria-hidden="true">${all.map(x => `<span ${x === now ? 'data-now' : ''}>${short(x.m)}</span>`).join('')}</div>
+    <div class="key"><span><i style="background:#2f8a63"></i>Bills <b>${fmt(now.bills)}</b></span><span><i style="background:#c98a1f"></i>Purchases <b>${fmt(now.purchases)}</b></span></div>`;
+}
+$('#trend').onclick = e => {
+  const b = e.target.closest('[data-trend]'); if (!b) return;
+  picked = b.dataset.trend; renderTrend();
+  $(`[data-trend="${picked}"]`).focus({preventScroll: true, focusVisible: false});
+};
+
+/* Reminders: worked out here, kept and shown by the phone. */
+const nine = (y, mo, d) => new Date(y, mo, d, 9).getTime();
+function reminders(now = Date.now()) {
+  const list = [], s = settings(), current = thisMonth();
+  if (s.due) for (const m of [current, addMonths(current, 1), addMonths(current, 2)]) {
+    const [y, mo] = m.split('-').map(Number), last = new Date(y, mo, 0).getDate();
+    for (const x of db.months[m]?.fixed || db.template) if (x.due) {
+      const amount = money((db.months[m] || x.repeat) && x.amount);
+      list.push({at: nine(y, mo - 1, Math.min(x.due, last) - 1), title: `${x.title || 'A bill'} is due tomorrow`, text: amount ? `${fmt(amount)} for ${monthName(m)}` : 'Tap to add the amount'});
+    }
+  }
+  if (s.unpaid) for (const m of [addMonths(current, -1), current]) if (db.months[m]) {
+    const {left, waiting} = collected(m), [y, mo] = m.split('-').map(Number);
+    if (left) for (const day of [1, 4, 7]) list.push({at: nine(y, mo, day), title: `${fmt(left)} still to collect for ${monthName(m)}`, text: `Waiting for ${waiting.join(', ')}`});
+  }
+  return list.filter(x => x.at > now).sort((a, b) => a.at - b.at).slice(0, 40);
+}
+function widget() {
+  const m = thisMonth(), {total, left, payers, waiting} = collected(m), done = payers.length - waiting.length;
+  return {month: monthName(m), title: payers.length && !left ? 'Everyone has paid' : done ? 'Still to collect' : 'To collect', amount: fmt(payers.length && !left ? total : left), note: !payers.length ? 'Nothing to collect yet' : `${done} of ${payers.length} paid`};
+}
+const hasEntries = d => Object.values(d.months).some(m => m.spend.length || m.transactions.length || m.fixed.some(x => money(x.amount)));
+const backupText = bills => JSON.stringify({app: 'home-ledger', format: 1, saved: new Date().toISOString(), ledger: db, bills});
+let syncTimer;
+function syncPhone(soon) {
+  if (!phone) return;
+  clearTimeout(syncTimer);
+  const send = () => { syncTimer = null; try { phone.sync(JSON.stringify({widget: widget(), reminders: reminders(), month: thisMonth(), backup: hasEntries(db) ? backupText([]) : ''})); } catch {} };
+  if (soon) send(); else syncTimer = setTimeout(send, 400);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && syncTimer) syncPhone(true); });
+
+function renderExtras() {
+  const s = settings();
+  $('#dueSwitch').checked = s.due; $('#unpaidSwitch').checked = s.unpaid;
+  $('#reminderCard').hidden = !phone; $('#newAppCard').hidden = !!phone || !inApp; $('#backupCard').hidden = !phone && inApp;
+  $('#backupNote').textContent = phone ? 'A copy of your ledger is saved to Downloads / Household Ledger each time you leave the app. Use “Back up now” to also keep the bills and send a copy to Google Drive.' : 'Save a copy of your ledger and bills, or bring one back.';
+}
+function setReminder(key, on) {
+  settings()[key] = on; store(); renderExtras();
+  if (on) phone.askNotifications();
+}
+$('#dueSwitch').onchange = e => {
+  setReminder('due', e.target.checked);
+  if (e.target.checked && !state().fixed.some(x => x.due)) toast('Now tap a bill on Spending and set its due day.');
+};
+$('#unpaidSwitch').onchange = e => setReminder('unpaid', e.target.checked);
+// The phone's answer to "may this app send notifications?"
+window.ledgerNotifications = allowed => {
+  if (allowed) return;
+  Object.assign(settings(), {due: false, unpaid: false}); store(); renderExtras();
+  toast('Notifications are off for Home Ledger. Turn them on in your phone’s settings first.');
+};
+// Opened from the widget or a reminder.
+window.ledgerOpen = where => {
+  if ($('dialog[open]')) return;
+  if (month !== thisMonth()) goTo(thisMonth());
+  if (where === 'add') openEntry('spend'); else if (ORDER.includes(where)) show(where);
+};
+
+/* Backup and restore */
+async function allBills() {
+  const [months, bills] = [await billStore('readonly', s => s.getAllKeys()), await billStore('readonly', s => s.getAll())];
+  return months.map((m, i) => ({month: m, ...bills[i]}));
+}
+async function replaceBills(list) {
+  await billStore('readwrite', s => { const q = s.clear(); list.forEach(b => s.put({name: b.name, bytes: b.bytes}, b.month)); return q; });
+  Object.keys(billCache).forEach(m => delete billCache[m]);
+}
+$('#backupNow').onclick = async () => {
+  const b = $('#backupNow'); b.disabled = true;
+  try {
+    const bills = [];
+    for (const x of await allBills().catch(() => [])) bills.push({month: x.month, name: x.name, data: await base64(new Blob([x.bytes]))});
+    const name = `home-ledger-backup-${new Date().toLocaleDateString('en-CA')}.json`, blob = new Blob([backupText(bills)], {type: 'application/json'});
+    if (phone) toast(phone.shareBackup(name, await base64(blob))); else toast(await saveFile({name, blob}));
+  } catch (e) { toast(e?.message || 'Could not make the backup.'); }
+  b.disabled = false;
+};
+// A backup is a file from outside the app, so check its shape before trusting it.
+function readBackup(text) {
+  let d; try { d = JSON.parse(text); } catch { throw new Error('That is not a Home Ledger backup.'); }
+  const l = d?.ledger, text1 = v => typeof v === 'string', entries = (a, f) => Array.isArray(a) && a.every(x => x && typeof x === 'object' && f(x));
+  const ok = d?.app === 'home-ledger' && l && typeof l.months === 'object' && Array.isArray(l.people) && l.people.length && l.people.every(text1) && l.people.includes(l.host) && entries(l.template, x => text1(x.title))
+    && Object.entries(l.months).every(([k, m]) => /^\d{4}-\d{2}$/.test(k) && m && Array.isArray(m.people) && m.people.length && m.people.every(text1) && entries(m.fixed, x => text1(x.title)) && entries(m.spend, x => text1(x.person)) && entries(m.transactions, x => text1(x.person)));
+  if (!ok) throw new Error('That is not a Home Ledger backup.');
+  const bills = (Array.isArray(d.bills) ? d.bills : []).filter(b => /^\d{4}-\d{2}$/.test(b?.month) && text1(b.data)).map(b => ({month: b.month, name: String(b.name), bytes: Uint8Array.from(atob(b.data), ch => ch.charCodeAt(0))}));
+  return {ledger: l, bills, saved: new Date(d.saved)};
+}
+$("#restoreNow").onclick = () => $("#restoreFile").click();
+$('#restoreFile').onchange = async e => {
+  const file = e.target.files?.[0]; if (!file) return;
+  try {
+    const b = readBackup(await file.text()), n = Object.keys(b.ledger.months).length;
+    e.target.value = '';
+    if (!await ask('Restore this backup?', `It has ${plural(n, 'month')} and ${plural(b.bills.length, 'electricity bill')}, saved ${isNaN(b.saved) ? 'earlier' : b.saved.toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'})}. It replaces everything in the app now.`, 'Restore')) return;
+    const before = JSON.stringify(db), oldBills = await allBills().catch(() => []);
+    const put = async (ledger, bills) => { db = ledger; draft = null; store(); await replaceBills(bills); goTo(thisMonth()); };
+    // An automatic copy has no bills in it, so keep the ones already here.
+    await put(b.ledger, b.bills.length ? b.bills : oldBills);
+    toast('Backup restored', () => put(JSON.parse(before), oldBills));
+  } catch (err) { e.target.value = ''; toast(err?.message || 'Could not restore that file.'); }
+};
+
 if (month === thisMonth()) commit();
 loadBill();
 render();
 show('home');
 if (window.AndroidUpdates) {
+  syncPhone();
   const note = AndroidUpdates.started();   // also tells the app this version opened correctly
   if (note) {
     showUpdateScreen(true, 'Updated', note);
