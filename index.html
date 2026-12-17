@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ledger-version" content="202612162026">
-<meta name="ledger-note" content="New glass look, smoother motion, and a redesigned PDF and image.">
+<meta name="ledger-version" content="202612162029">
+<meta name="ledger-note" content="New months now start at $0 instead of copying last month.">
 <title>Home Ledger</title>
 <script src="pdf-lib.min.js"></script>
 <script src="household.js"></script>
@@ -65,7 +65,7 @@ main{padding-bottom:calc(var(--foot) + 20px);overflow-x:clip}
 .line b{display:block;font-weight:600;overflow-wrap:anywhere}
 .line small{display:block;overflow-wrap:anywhere}
 button.line:active,summary.line:active{background:#215a4314;transition-duration:.05s}
-.owe{color:var(--green)}.credit{color:var(--red)}
+.todo{color:var(--muted);font-weight:600}.owe{color:var(--green)}.credit{color:var(--red)}
 .avatar{width:40px;height:40px;flex:none;border-radius:14px;display:grid;place-items:center;font-weight:700;font-size:14px;background:linear-gradient(145deg,#e9f5ed,#c6e0d0);color:var(--green);box-shadow:inset 0 1px 0 #ffffffd9,0 2px 6px #1c3c2c1a}
 .avatar.t1{background:linear-gradient(145deg,#fdf5e4,#f2dcae);color:#73490a}.avatar.t2{background:linear-gradient(145deg,#eef4f9,#cbdbe7);color:#2c4a64}.avatar.t3{background:linear-gradient(145deg,#fbf0ec,#ecd0c5);color:#7d3f2a}
 summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}
@@ -212,7 +212,7 @@ main{padding-bottom:40px}
 
 <section class="view" id="view-spending" aria-label="Spending" hidden><div class="page">
   <div class="title"><h1>Spending</h1><p class="lead">Tap any line to change it.</p></div>
-  <div class="card"><div class="card-head"><div><h2>Monthly bills</h2><small>Split equally, repeats monthly</small></div><button class="btn small" data-add="fixed"><svg class="icon"><use href="#i-plus"/></svg>Add</button></div><div id="fixedRows"></div></div>
+  <div class="card"><div class="card-head"><div><h2>Monthly bills</h2><small>Split equally between everyone</small></div><button class="btn small" data-add="fixed"><svg class="icon"><use href="#i-plus"/></svg>Add</button></div><div id="fixedRows"></div></div>
   <div class="card"><div class="card-head"><div><h2>Shared purchases</h2><small>Split, and the buyer is credited</small></div><button class="btn small" data-add="spend"><svg class="icon"><use href="#i-plus"/></svg>Add</button></div><div id="spendRows"></div></div>
   <div class="card"><div class="card-head"><div><h2>Personal</h2><small>Between you and one roommate</small></div><button class="btn small" data-add="transactions"><svg class="icon"><use href="#i-plus"/></svg>Add</button></div><div id="transactionRows"></div></div>
 </div></section>
@@ -303,9 +303,11 @@ function upgrade(d) {
   }
 }
 
+// A new month keeps the bill names. The amount starts empty unless the bill is marked as the same every month.
+const nextBill = x => x.repeat ? {title: x.title, amount: money(x.amount), repeat: true} : {title: x.title, amount: 0};
 function blank(m) {
   const keys = Object.keys(db.months).sort(), prev = keys.filter(k => k < m).at(-1), later = keys.some(k => k > m);
-  return {people: [...(prev && later ? db.months[prev].people : db.people)], fixed: clone(db.template), spend: [], transactions: []};
+  return {people: [...(prev && later ? db.months[prev].people : db.people)], fixed: db.template.map(nextBill), spend: [], transactions: []};
 }
 function state() {
   if (db.months[month]) return db.months[month];
@@ -318,7 +320,7 @@ function store() {
 }
 function commit() { db.months[month] = state(); draft = null; store(); }
 function save() { commit(); render(); }
-// Bills carry to new months, but fixing an old month must not change the bills used from now on.
+// Bill names carry to new months, but fixing an old month must not change the list used from now on.
 function saveBills() {
   if (month >= thisMonth() || !Object.keys(db.months).some(k => k > month)) db.template = clone(state().fixed);
   commit();
@@ -469,7 +471,7 @@ function renderSpending() {
       return `<button class="line" data-edit="${kind}" data-i="${i}">${kind === 'fixed' ? '' : avatar(x.person)}<span class="text"><b>${esc(title)}</b>${note ? `<small>${esc(note)}</small>` : ''}</span><span class="money ${tone}">${amount}</span></button>`;
     }).join('') || `<p class="empty">${empty}</p>`;
   };
-  list('#fixedRows', 'fixed', x => [x.title || 'Untitled bill', '', fmt(x.amount)], 'No bills yet. Add rent, WiFi or electricity.');
+  list('#fixedRows', 'fixed', x => [x.title || 'Untitled bill', x.repeat ? 'Same every month' : '', money(x.amount) ? fmt(x.amount) : 'Add amount', money(x.amount) ? '' : 'todo'], 'No bills yet. Add rent, WiFi or electricity.');
   list('#spendRows', 'spend', x => [x.reason || 'Household purchase', `${x.person} paid`, fmt(x.amount)], 'Nothing bought for the household yet.');
   list('#transactionRows', 'transactions', x => [x.reason || 'Personal', x.hostOwes ? `You owe ${x.person}` : `${x.person} owes you`, (x.hostOwes ? '−' : '') + fmt(x.amount), x.hostOwes ? 'credit' : 'owe'], 'Nothing between you and a roommate.');
 }
@@ -589,7 +591,7 @@ const choice = (label, name, options, value, two) => `<fieldset><legend>${label}
 const names = list => list.map(p => [p, p]);
 
 const KINDS = {
-  fixed: {title: 'bill', body: x => amountField(x.amount) + textField('Bill name', 'title', x.title, 'WiFi'), start: () => ({title: '', amount: 0})},
+  fixed: {title: 'bill', body: x => amountField(x.amount) + textField('Bill name', 'title', x.title, 'WiFi') + choice('Next month', 'repeat', [['', 'Start at $0'], ['1', 'Same amount']], x.repeat ? '1' : '', true), start: () => ({title: '', amount: 0})},
   spend: {title: 'purchase', body: x => amountField(x.amount) + textField('What was bought?', 'reason', x.reason, 'Dish rack') + choice('Who paid?', 'person', names(state().people), x.person), start: () => ({person: db.host, reason: '', amount: 0})},
   transactions: {title: 'personal entry', body: x => amountField(x.amount) + choice('Who owes?', 'direction', [['them', 'They owe me'], ['me', 'I owe them']], x.hostOwes ? 'me' : 'them', true) + choice('Roommate', 'person', names(members()), x.person) + textField('What for?', 'reason', x.reason, 'Dinner'), start: () => ({person: members()[0], reason: '', amount: 0})}
 };
@@ -604,7 +606,7 @@ function openEntry(kind, i) {
       if (kind === 'fixed' && !clean(v.title)) return 'Give this bill a name.';
       if (kind !== 'fixed' && !amount) return 'Enter an amount.';
       x.amount = amount;
-      if (kind === 'fixed') x.title = clean(v.title);
+      if (kind === 'fixed') { x.title = clean(v.title); if (v.repeat) x.repeat = true; else delete x.repeat; }
       else { x.person = v.person; x.reason = clean(v.reason); }
       if (kind === 'transactions') x.hostOwes = v.direction === 'me';
       if (isNew) rows.push(x);
