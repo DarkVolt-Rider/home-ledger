@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ledger-version" content="202612162033">
-<meta name="ledger-note" content="Quick add button, who-owes ring, next steps, and swipe between tabs.">
+<meta name="ledger-version" content="202612162036">
+<meta name="ledger-note" content="Tick roommates as paid and see what is still to come.">
 <title>Home Ledger</title>
 <script src="pdf-lib.min.js"></script>
 <script src="household.js"></script>
@@ -204,6 +204,24 @@ main{touch-action:pan-y pinch-zoom}
 @media(prefers-reduced-motion:no-preference){@supports(animation-timeline:scroll()){.hero>.hero-in{animation:hero-out linear both;animation-timeline:scroll(root);animation-range:0 200px}}}
 @keyframes hero-out{to{opacity:0;transform:translateY(38px) scale(.9)}}
 
+/* Paid ticks */
+.person{position:relative}
+.person .line{padding-right:64px}
+.person small .chev{display:inline-block;width:14px;height:14px;margin-left:3px;vertical-align:-2px;stroke-width:2.4}
+.tick{position:absolute;right:8px;top:8px;width:48px;height:48px;display:grid;place-items:center;border-radius:50%}
+.tick span{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;border:2px solid #8fae9b;background:#ffffffb3;color:#fff;transition:background .25s,border-color .25s,transform .45s var(--pop)}
+.tick:active span{transform:scale(.8)}
+.tick .icon{width:20px;height:20px;stroke-width:3}.tick path{stroke-dasharray:1;stroke-dashoffset:1}
+.tick[aria-pressed=true] span{border-color:transparent;background:linear-gradient(150deg,#3f9a73,#1d5640) border-box;box-shadow:0 4px 10px #215a4347}
+.tick[aria-pressed=true] path{stroke-dashoffset:0}
+.tick.just span{animation:tick-pop .55s var(--pop)}.tick.just path{animation:draw .4s var(--ease) .1s backwards}
+.person.settled .line .money{color:var(--muted)}
+.paid-note{color:var(--green);font-weight:650}
+.ring .count{position:absolute;inset:0;display:grid;place-items:center;font-size:25px;font-weight:750;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.ring .count small{color:inherit;font-size:16px;opacity:.75}
+.bit{position:fixed;z-index:25;left:0;top:0;width:9px;height:14px;border-radius:3px;pointer-events:none}
+@keyframes tick-pop{from{transform:scale(.55)}}
+
 /* Wide screens: tabs move to the side */
 @media(min-width:860px){
 :root{--foot:0px}
@@ -235,6 +253,7 @@ main{padding-bottom:40px}
 <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
 <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14"/></symbol>
 <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h4"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path pathLength="1" d="m5.500 12.500 4.300 4.300 8.700-9.300"/></symbol>
 <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M4.500 10.300a11 11 0 0 1 15 0M7.600 13.600a6.500 6.500 0 0 1 8.800 0M12 17.500h.01"/></symbol>
 <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3 5.500 13.500H12L11 21l7.500-10.500H12z"/></symbol>
 <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.500s6 6.300 6 10.500a6 6 0 0 1-12 0c0-4.200 6-10.500 6-10.500z"/></symbol>
@@ -248,11 +267,11 @@ main{padding-bottom:40px}
 
 <main>
 <section class="view" id="view-home" aria-label="Home">
-  <div class="hero"><div class="hero-in"><div class="hero-text"><p>To collect this month</p><strong class="total money" id="collect"></strong><p id="collectNote"></p></div><div class="ring" aria-hidden="true"><svg class="arc" viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="50"/><g id="ringParts"></g></svg><svg class="icon"><use href="#i-home"/></svg></div></div></div>
+  <div class="hero"><div class="hero-in"><div class="hero-text"><p id="collectLabel"></p><strong class="total money" id="collect"></strong><p id="collectNote"></p></div><div class="ring" aria-hidden="true"><svg class="arc" viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="50"/><g id="ringParts"></g></svg><svg class="icon" id="ringIcon"><use href="#i-home"/></svg><span class="count" id="ringCount"></span></div></div></div>
   <div class="page" style="padding-top:0">
-    <div class="stats"><div><small>Shared costs</small><span class="money" id="statTotal"></span></div><div><small>Each share</small><span class="money" id="statShare"></span></div><div><small>Already paid</small><span class="money" id="statPaid"></span></div></div>
+    <div class="stats"><div><small>Shared costs</small><span class="money" id="statTotal"></span></div><div><small>Each share</small><span class="money" id="statShare"></span></div><div><small>Purchases</small><span class="money" id="statPaid"></span></div></div>
     <button class="card next" id="nextStep"><span class="next-icon"><svg class="icon" aria-hidden="true"><use id="nextIcon"/></svg></span><span class="text"><b id="nextTitle"></b><small id="nextNote"></small></span><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button>
-    <div class="card"><div class="card-head"><div><h2>Settlement</h2><small>Tap a person to see how it adds up</small></div></div><div id="settlements"></div></div>
+    <div class="card"><div class="card-head"><div><h2>Settlement</h2><small>Tap a name for details, tick when paid</small></div></div><div id="settlements"></div></div>
     <div class="card" id="carryCard"><div class="card-head"><div><h2>Credits</h2><small>Money owed to a roommate</small></div></div><div id="carryRows"></div></div>
   </div>
 </section>
@@ -397,6 +416,18 @@ function carryInto(m) {
   return carry;
 }
 const calc = () => totals(state(), carryInto(month));
+// What someone has handed over this month, kept as an amount so later changes show what is still missing.
+// It is only a record: it never changes the split or the credits.
+function payment(c, p) {
+  const owes = Math.max(0, c.balances[p]), got = cents(money(state().paid?.[p]));
+  return {owes, got, left: cents(Math.max(0, owes - got)), over: cents(Math.max(0, got - owes))};
+}
+function togglePaid(p) {
+  const s = state(), pay = payment(calc(), p);
+  s.paid = {...s.paid};
+  if (pay.got && !pay.left) delete s.paid[p]; else s.paid[p] = pay.owes;
+  commit();
+}
 const members = () => state().people.filter(p => p !== db.host);
 
 // How one person's amount adds up. Used on the Home tab and in the PDF.
@@ -431,7 +462,9 @@ function addPerson(value) {
 }
 function cannotRemove(name) {
   const busy = Object.keys(db.months).sort().find(k => k >= month && [...db.months[k].spend, ...db.months[k].transactions].some(x => x.person === name));
-  return busy ? `${name} still has entries in ${monthName(busy)}. Remove those first, or go to the month after.` : '';
+  if (busy) return `${name} still has entries in ${monthName(busy)}. Remove those first, or go to the month after.`;
+  const paid = Object.keys(db.months).sort().find(k => k >= month && db.months[k].paid?.[name]);
+  return paid ? `${name} is ticked as paid in ${monthName(paid)}. Untick that first, or go to the month after.` : '';
 }
 function removePerson(name) {
   const problem = cannotRemove(name);
@@ -451,6 +484,7 @@ function renamePerson(old, value) {
   if (db.host === old) db.host = name;
   for (const m of Object.values(db.months)) {
     m.people = swap(m.people);
+    if (m.paid && old in m.paid) { m.paid = {...m.paid, [name]: m.paid[old]}; delete m.paid[old]; }
     for (const x of [...m.spend, ...m.transactions]) if (x.person === old) x.person = name;
   }
   save();
@@ -504,7 +538,7 @@ function drawRing(parts, total) {
   const root = $('#ringParts'), kept = new Set(), gap = parts.length > 1 ? 1.4 : 0, cap = 3.6;
   const weights = parts.map(([, n]) => Math.max(.07, n / total)), sum = weights.reduce((a, b) => a + b, 0);
   let at = 0;
-  parts.forEach(([p], i) => {
+  parts.forEach(([p, , waiting], i) => {
     let el = [...root.children].find(x => x.dataset.person === p);
     if (!el) {
       el = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
@@ -512,41 +546,51 @@ function drawRing(parts, total) {
       el.dataset.person = p; el.style.strokeDasharray = '0.01 200'; el.style.strokeDashoffset = -at; root.append(el); el.getBoundingClientRect();
     }
     const len = weights[i] / sum * 100, whole = parts.length === 1;
-    el.style.stroke = RING[toneOf(p)]; el.style.opacity = 1;
+    el.style.stroke = RING[toneOf(p)]; el.style.opacity = waiting ? .38 : 1;
     el.style.strokeDasharray = `${whole ? 100 : Math.max(.01, len - cap - gap)} 200`; el.style.strokeDashoffset = -(whole ? 0 : at + (cap + gap) / 2);
     at += len; kept.add(el);
   });
   [...root.children].filter(x => !kept.has(x)).forEach(x => x.remove());
 }
 // The one thing most worth doing for this month.
-function nextStep(c) {
+function nextStep(c, waiting, all) {
   const s = state(), empty = s.fixed.filter(x => !money(x.amount));
   if (!members().length) return ['people', 'Add your roommates', 'So the costs can be split', () => openPerson()];
   if (empty.length) return ['list', empty.length === 1 ? 'Add 1 bill amount' : `Add ${empty.length} bill amounts`, empty.map(x => x.title || 'Untitled bill').join(', '), () => openEntry('fixed', s.fixed.indexOf(empty[0]), true)];
   if (!c.total) return ['plus', 'Add the first expense', `Nothing recorded for ${monthName(month)}`, () => openEntry('spend')];
-  return ['send', 'Send the report', `Image and PDF for ${monthName(month)}`, () => show('report')];
+  if (all) { const d = new Date(month + '-02T12:00:00'); d.setMonth(d.getMonth() + 1); return ['check', 'All settled up', `Go to ${monthName(monthKey(d))}`, () => shift(1)]; }
+  const some = waiting.length && waiting.length < members().filter(p => c.balances[p] > 0).length;
+  return ['send', 'Send the report', some ? `Waiting for ${waiting.join(', ')}` : `Image and PDF for ${monthName(month)}`, () => show('report')];
 }
 function renderHome() {
-  const c = calc(), list = members(), collect = list.reduce((a, p) => a + Math.max(0, c.balances[p]), 0), payers = list.filter(p => c.balances[p] > 0).length;
-  rollTo('#collect', collect);
-  const size = fmt(collect).length;
+  const c = calc(), list = members(), payers = list.filter(p => c.balances[p] > 0), pays = Object.fromEntries(list.map(p => [p, payment(c, p)]));
+  const total = payers.reduce((a, p) => a + pays[p].owes, 0), left = cents(payers.reduce((a, p) => a + pays[p].left, 0)), got = cents(total - left), done = payers.filter(p => !pays[p].left).length, all = payers.length > 0 && !left;
+  const shown = all ? total : left;
+  rollTo('#collect', shown);
+  const size = fmt(shown).length;
   $('#collect').className = 'total money' + (size > 11 ? ' xlong' : size > 8 ? ' long' : '');
-  drawRing(list.map(p => [p, Math.max(0, c.balances[p])]).filter(x => x[1]), collect);
-  const step = nextStep(c);
+  $('#collectLabel').textContent = all ? 'Everyone has paid' : got ? 'Still to collect' : 'To collect this month';
+  $('#collectNote').textContent = !list.length ? 'Add your roommates to split the costs' : all ? `Collected for ${monthName(month)}` : got ? `${fmt(got)} of ${fmt(total)} collected` : payers.length ? `from ${plural(payers.length, 'roommate')}` : c.total ? 'Nobody owes you this month' : 'Nothing recorded yet';
+  drawRing(payers.map(p => [p, pays[p].owes, done > 0 && pays[p].left > 0]), total);
+  $('#ringIcon').style.display = done && !all ? 'none' : ''; $('#ringIcon use').setAttribute('href', all ? '#i-check' : '#i-home');
+  $('#ringCount').innerHTML = done && !all ? `<span>${done}<small>/${payers.length}</small></span>` : '';
+  const step = nextStep(c, payers.filter(p => pays[p].left), all);
   $('#nextIcon').setAttribute('href', '#i-' + step[0]); $('#nextTitle').textContent = step[1]; $('#nextNote').textContent = step[2]; $('#nextStep').onclick = step[3];
-  $('#collectNote').textContent = !list.length ? 'Add your roommates to split the costs' : payers ? `from ${plural(payers, 'roommate')}` : c.total ? 'Nobody owes you this month' : 'Nothing recorded yet';
   rollTo('#statTotal', c.total);
   rollTo('#statShare', c.share);
   rollTo('#statPaid', c.advanceTotal);
+  const opened = new Set([...document.querySelectorAll('#settlements details[open]')].map(d => d.dataset.person));
   $('#settlements').innerHTML = [...list, db.host].map(p => {
-    const n = c.balances[p], note = p === db.host ? 'Your own share' : n > 0 ? 'Pays you' : n < 0 ? 'In credit' : 'Nothing to pay';
+    const n = c.balances[p], pay = p === db.host ? {} : pays[p], settled = pay.got > 0 && !pay.left;
+    const note = p === db.host ? 'Your own share' : pay.left && pay.got ? `Paid ${fmt(pay.got)}, ${fmt(pay.left)} left` : settled && pay.over ? `<span class="paid-note">Paid</span>, ${fmt(pay.over)} too much` : settled ? '<span class="paid-note">Paid</span>' : n > 0 ? 'Pays you' : n < 0 ? 'In credit' : 'Nothing to pay';
     const rows = breakdown(c, p).map(([label, v]) => `<div><span>${esc(label)}</span><span class="money">${signed(v)}</span></div>`).join('');
-    return `<details><summary class="line">${avatar(p)}<span class="text"><b>${esc(p)}</b><small>${note}</small></span><span class="money ${p === db.host ? '' : n < 0 ? 'credit' : 'owe'}">${signed(n)}</span><svg class="icon chev" aria-hidden="true"><use href="#i-down"/></svg></summary><div class="sum">${rows}</div></details>`;
+    const tick = n > 0 && p !== db.host || pay.got ? `<button class="tick" data-paid="${esc(p)}" aria-pressed="${settled}" aria-label="${esc(p)} has paid"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="m5.500 12.500 4.300 4.300 8.700-9.300"/></svg></span></button>` : '';
+    return `<div class="person${settled ? ' settled' : ''}"><details data-person="${esc(p)}" ${opened.has(p) ? 'open' : ''}><summary class="line">${avatar(p)}<span class="text"><b>${esc(p)}</b><small>${note}<svg class="icon chev" aria-hidden="true"><use href="#i-down"/></svg></small></span><span class="money ${p === db.host ? '' : n < 0 ? 'credit' : 'owe'}">${signed(n)}</span></summary><div class="sum">${rows}</div></details>${tick}</div>`;
   }).join('');
   const owed = list.filter(p => c.balances[p] < 0).map(p => [p, 'Carries into next month', c.balances[p]]);
-  const left = Object.keys(c.carry).filter(p => !c.people.includes(p)).map(p => [p, 'Has left · pay this back', c.carry[p]]);
-  $('#carryCard').hidden = !owed.length && !left.length;
-  $('#carryRows').innerHTML = [...owed, ...left].map(([p, note, n]) => `<div class="line">${avatar(p)}<span class="text"><b>${esc(p)}</b><small>${note}</small></span><span class="money credit">${fmt(Math.abs(n))}</span></div>`).join('');
+  const gone = Object.keys(c.carry).filter(p => !c.people.includes(p)).map(p => [p, 'Has left · pay this back', c.carry[p]]);
+  $('#carryCard').hidden = !owed.length && !gone.length;
+  $('#carryRows').innerHTML = [...owed, ...gone].map(([p, note, n]) => `<div class="line">${avatar(p)}<span class="text"><b>${esc(p)}</b><small>${note}</small></span><span class="money credit">${fmt(Math.abs(n))}</span></div>`).join('');
 }
 function renderSpending() {
   const s = state(), list = (root, kind, text, empty) => {
@@ -785,9 +829,29 @@ function openPerson(name) {
     }
   });
 }
+function tickPaid(p) {
+  const settledAll = () => { const c = calc(), list = members().filter(q => c.balances[q] > 0); return list.length > 0 && list.every(q => !payment(c, q).left); };
+  const was = settledAll();
+  togglePaid(p); render();
+  const b = [...document.querySelectorAll('[data-paid]')].find(x => x.dataset.paid === p);
+  if (b) { b.focus({preventScroll: true, focusVisible: false}); if (b.ariaPressed === 'true') b.classList.add('just'); }
+  if (!was && settledAll()) celebrate();
+}
+// A short burst from the ring when the last person has paid.
+function celebrate() {
+  if (calm.matches) return;
+  const box = $('.ring').getBoundingClientRect(), x = box.left + box.width / 2, y = Math.max(60, box.top + box.height / 2);
+  for (let i = 0; i < 34; i++) {
+    const bit = document.createElement('i'), angle = Math.random() * Math.PI * 2, far = 70 + Math.random() * 130, dx = Math.cos(angle) * far, dy = Math.sin(angle) * far - 40, spin = Math.random() * 720 - 360;
+    bit.className = 'bit'; bit.style.background = RING[i % 6]; document.body.append(bit);
+    bit.animate([{transform: `translate(${x}px,${y}px) scale(0)`, opacity: 1}, {transform: `translate(${x + dx}px,${y + dy}px) rotate(${spin}deg) scale(1)`, opacity: 1, offset: .45, easing: 'ease-in'}, {transform: `translate(${x + dx * 1.2}px,${y + dy + 190}px) rotate(${spin * 1.8}deg) scale(.8)`, opacity: 0}], {duration: 1500 + Math.random() * 500, easing: 'cubic-bezier(.16,1,.4,1)', fill: 'forwards'});
+    setTimeout(() => bit.remove(), 2200);
+  }
+}
 $('main').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.add) openEntry(b.dataset.add);
+  if (b.dataset.paid) tickPaid(b.dataset.paid);
+  else if (b.dataset.add) openEntry(b.dataset.add);
   else if (b.dataset.edit) openEntry(b.dataset.edit, +b.dataset.i);
   else if (b.dataset.person) openPerson(state().people[b.dataset.person]);
 });
@@ -843,12 +907,13 @@ const TONES = [['#dcebe1', '#215a43'], ['#f6e7c8', '#73490a'], ['#d9e5ee', '#2c4
 const HOUSE = 'M3.5 11.5 12 4l8.5 7.5M6 9.8V20h12V9.8M10 20v-5.5h4V20';
 // What both reports say about one person.
 function standing(c, p) {
-  const n = c.balances[p];
-  return n < 0 ? {n, text: 'In credit, carries to next month', color: '#a2463c', tint: '#fbeeeb'} : {n, text: n > 0 ? `Pays ${db.host}` : 'Nothing to pay', color: '#215a43', tint: '#f2f7f3'};
+  const n = c.balances[p], pay = payment(c, p), paid = pay.got > 0 && !pay.left;
+  if (n < 0) return {n, text: 'In credit, carries to next month', short: 'In credit', color: '#a2463c', tint: '#fbeeeb'};
+  return {n, paid: n > 0 && paid, text: n <= 0 ? 'Nothing to pay' : paid ? 'Paid' : pay.got ? `Paid ${fmt(pay.got)}, ${fmt(pay.left)} left` : `Pays ${db.host}`, short: n <= 0 ? 'Nothing to pay' : paid ? 'Paid' : `Pays ${db.host}`, color: '#215a43', tint: '#f2f7f3'};
 }
 function reportTotals(c) {
-  const list = members();
-  return {list, collect: list.reduce((a, p) => a + Math.max(0, c.balances[p]), 0), credits: list.reduce((a, p) => a + Math.max(0, -c.balances[p]), 0)};
+  const list = members(), payers = list.filter(p => c.balances[p] > 0), total = payers.reduce((a, p) => a + c.balances[p], 0), left = cents(payers.reduce((a, p) => a + payment(c, p).left, 0));
+  return {list, collect: left, collectLabel: left < cents(total) ? 'Still to collect' : 'To collect', credits: list.reduce((a, p) => a + Math.max(0, -c.balances[p]), 0)};
 }
 // The green backdrop shared by the image and the first PDF page.
 function paintBackdrop(x, W, H) {
@@ -876,7 +941,7 @@ function cutToFit(text, max, width) {
 
 /* The picture for the group chat: only who pays what, in large type. */
 function settlementSummaryCanvas() {
-  const c = calc(), {list, collect, credits} = reportTotals(c), W = 1080, pad = 56, row = 164, top = 560, H = top + list.length * row + 150, scale = 2, canvas = document.createElement('canvas');
+  const c = calc(), {list, collect, collectLabel, credits} = reportTotals(c), W = 1080, pad = 56, row = 164, top = 560, H = top + list.length * row + 150, scale = 2, canvas = document.createElement('canvas');
   canvas.width = W * scale; canvas.height = H * scale;
   const x = canvas.getContext('2d'); x.scale(scale, scale);
   const font = (size, bold) => x.font = `${bold ? 700 : 400} ${size}px ${FONT}`;
@@ -885,7 +950,7 @@ function settlementSummaryCanvas() {
   drawHouse(x, pad - 4, 48, 54, '#f5cb7d', 2); txt('Home Ledger', pad + 64, 87, 32, '#fff', {bold: true});
   txt(monthName(month), pad, 204, 76, '#fff', {bold: true}); txt('Who pays what this month', pad, 256, 32, '#dcebe1');
   glassPanel(x, pad, 306, W - pad * 2, 200, 36);
-  [['To collect', collect], ['Each share', c.share], ['Shared costs', c.total]].forEach(([label, value], i) => {
+  [[collectLabel, collect], ['Each share', c.share], ['Shared costs', c.total]].forEach(([label, value], i) => {
     const left = pad + 38 + i * 316;
     if (i) { x.fillStyle = '#ffffff47'; x.fillRect(left - 22, 350, 2, 112); }
     txt(label, left, 380, 28, '#e6f2ea', {max: 270}); txt(fmt(value), left, 450, 50, '#fff', {bold: true, max: 276});
@@ -894,7 +959,8 @@ function settlementSummaryCanvas() {
     const y = top + i * row, s = standing(c, p), [bg, fg] = TONES[toneOf(p)];
     x.save(); x.shadowColor = '#0f241a40'; x.shadowBlur = 30; x.shadowOffsetY = 10; x.fillStyle = s.n < 0 ? '#fdf3f1f5' : '#fffffff2'; x.beginPath(); x.roundRect(pad, y, W - pad * 2, row - 20, 34); x.fill(); x.restore();
     x.fillStyle = bg; x.beginPath(); x.roundRect(pad + 28, y + 28, 88, 88, 28); x.fill(); txt(initials(p), pad + 72, y + 84, 34, fg, {bold: true, align: 'center'});
-    txt(p, pad + 144, y + 68, 40, '#18251e', {bold: true, max: 470}); txt(s.text, pad + 144, y + 108, 28, '#4f5c54', {max: 490});
+    txt(p, pad + 144, y + 68, 40, '#18251e', {bold: true, max: 470}); txt(s.text, pad + 144 + (s.paid ? 36 : 0), y + 108, 28, s.paid ? s.color : '#4f5c54', {max: 454, bold: s.paid});
+    if (s.paid) { x.strokeStyle = s.color; x.lineWidth = 5; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(pad + 147, y + 98); x.lineTo(pad + 155, y + 106); x.lineTo(pad + 170, y + 89); x.stroke(); }
     txt(fmt(Math.abs(s.n)), W - pad - 34, y + 90, 50, s.color, {bold: true, align: 'right', max: 320});
   });
   const foot = top + list.length * row + 46;
@@ -915,7 +981,7 @@ async function makePdf() {
   const {PDFDocument, StandardFonts, rgb} = PDFLib, pdf = await PDFDocument.create();
   const fonts = [await pdf.embedFont(StandardFonts.Helvetica), await pdf.embedFont(StandardFonts.HelveticaBold)];
   const W = 595, H = 842, M = 40, IN = W - M * 2, INK = '#18251e', MUTED = '#4f5c54', GREEN = '#215a43', RED = '#a2463c', LINE = '#dde5dd', SOFT = '#f2f7f3';
-  const c = calc(), s = state(), host = db.host, {list, collect, credits} = reportTotals(c), pages = [], pictures = [], ruler = document.createElement('canvas').getContext('2d');
+  const c = calc(), s = state(), host = db.host, {list, collect, collectLabel, credits} = reportTotals(c), pages = [], pictures = [], ruler = document.createElement('canvas').getContext('2d');
   const hex = v => rgb(...[1, 3, 5].map(i => parseInt(v.slice(i, i + 2), 16) / 255));
   let page, y;
   // The built-in PDF fonts only cover Latin letters. Anything else (Bangla, emoji) is drawn as a small sharp picture.
@@ -945,7 +1011,7 @@ async function makePdf() {
   const art = document.createElement('canvas'); art.width = 1785; art.height = 786; { const g = art.getContext('2d'); g.scale(3, 3); paintBackdrop(g, W, 262); glassPanel(g, M, 164, IN, 70, 16); }
   page.drawImage(await pdf.embedJpg(await (await toBlob(art, 'image/jpeg', .93)).arrayBuffer()), {x: 0, y: H - 262, width: W, height: 262});
   text('Home Ledger', M, 52, 12, '#f5cb7d', {bold: true}); text(monthName(month), M, 98, 36, '#ffffff', {bold: true}); text(`Household report, hosted by ${host}`, M, 120, 12, '#dcebe1');
-  [['To collect', collect], ['Each share', c.share], ['Shared costs', c.total], ['Credits', credits]].forEach(([label, value], i) => {
+  [[collectLabel, collect], ['Each share', c.share], ['Shared costs', c.total], ['Credits', credits]].forEach(([label, value], i) => {
     const left = M + 18 + i * 127;
     if (i) page.drawRectangle({x: left - 11, y: H - 220, width: .8, height: 42, color: rgb(1, 1, 1), opacity: .3});
     text(label, left, 190, 10, '#e6f2ea', {max: 108}); text(fmt(value), left, 213, 18, '#ffffff', {bold: true, max: 110});
@@ -956,7 +1022,7 @@ async function makePdf() {
   list.forEach(p => {
     need(50); const st = standing(c, p);
     box(M, y, IN, 44, 13, st.tint); badge(p, M + 10, y + 8, 28);
-    text(p, M + 50, y + 20, 12, INK, {bold: true, max: 280}); text(st.text, M + 50, y + 34, 9.5, MUTED, {max: 280}); text(fmt(Math.abs(st.n)), W - M - 14, y + 28, 16, st.color, {bold: true, align: 'right', max: 150});
+    text(p, M + 50, y + 20, 12, INK, {bold: true, max: 280}); text(st.text, M + 50, y + 34, 9.5, st.paid ? GREEN : MUTED, {max: 280, bold: st.paid}); text(fmt(Math.abs(st.n)), W - M - 14, y + 28, 16, st.color, {bold: true, align: 'right', max: 150});
     y += 50;
   });
   if (!list.length) { text('No roommates this month.', M, y + 12, 11, MUTED); y += 24; }
@@ -1003,7 +1069,7 @@ async function makePdf() {
       box(x, y, cardW, h, 14, st.tint); badge(p, x + 12, y + 11, 24); text(p, x + 44, y + 27, 12, INK, {bold: true, max: cardW - 60});
       parts[i + j].forEach(([label, n], k) => { const line = y + 54 + k * 17; text(label, x + 14, line, 9.5, MUTED, {max: 150}); text((k > 1 ? (n < 0 ? '− ' : '+ ') : '') + fmt(Math.abs(n)), right, line, 9.5, INK, {align: 'right', max: 76}); });
       rule(y + h - 30, x + 14, cardW - 28);
-      text(st.n < 0 ? 'In credit' : st.text, x + 14, y + h - 12, 10, st.color, {bold: true, max: 140}); text(fmt(Math.abs(st.n)), right, y + h - 11, 13, st.color, {bold: true, align: 'right', max: 90});
+      text(st.short ?? st.text, x + 14, y + h - 12, 10, st.color, {bold: true, max: 140}); text(fmt(Math.abs(st.n)), right, y + h - 11, 13, st.color, {bold: true, align: 'right', max: 90});
     });
     y += h + 12;
   }
